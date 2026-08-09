@@ -14,15 +14,17 @@ JS embebidos, sin frameworks ni build). No necesita servidor, ni Node, ni
 
 ```
 .
-├── index.html       # aplicación completa
+├── index.html       # aplicación completa (logo del club ya incrustado dentro)
 ├── assets/
-│   └── logo.png      # escudo del club, usado en la cabecera
+│   └── logo.png      # escudo del club en PNG, por si lo necesitas suelto (favicon, otros usos)
 └── README.md
 ```
 
-`index.html` referencia el logo como `assets/logo.png` (ruta relativa), así
-que **ambos deben mantenerse juntos** en el repositorio — si mueves
-`index.html`, mueve también la carpeta `assets/`.
+`index.html` es **autocontenido**: no depende de `assets/logo.png` para
+mostrarse correctamente (el escudo va incrustado dentro del propio HTML), así
+que puedes moverlo, compartirlo o abrirlo suelto sin que se rompa nada. La
+carpeta `assets/` se incluye solo como copia de origen del escudo, por si la
+necesitas para otra cosa (favicon, redes, etc.).
 
 ## Cómo verlo
 

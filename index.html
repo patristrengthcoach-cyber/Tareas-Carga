@@ -1,0 +1,1547 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Área de Rendimiento y Salud · Racing Club Ferrol</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;700;800&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --rojo:#cf142b;
+  --rojo-dark:#8f0e1e;
+  --verde:#0d6b4d;
+  --verde-dark:#093f2e;
+  --marino:#00244d;
+  --marino-2:#0b3a6e;
+  --tinta:#15130f;
+  --papel:#eef1ee;
+  --papel-2:#ffffff;
+  --linea:#d7ddd6;
+  --gris:#5c6660;
+  --ambar:#b4780f;
+
+  --display: "Big Shoulders Display", sans-serif;
+  --sans: "IBM Plex Sans", sans-serif;
+  --mono: "IBM Plex Mono", monospace;
+}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{
+  background:var(--papel);
+  color:var(--tinta);
+  font-family:var(--sans);
+  -webkit-font-smoothing:antialiased;
+}
+.app{max-width:1180px;margin:0 auto;padding:0 0 80px;}
+
+/* ---------- focus ---------- */
+:focus-visible{outline:3px solid var(--ambar); outline-offset:2px;}
+
+/* ---------- HEADER ---------- */
+header.top{
+  background:linear-gradient(155deg, var(--marino) 0%, #001732 70%);
+  color:#fff;
+  padding:28px clamp(16px,4vw,40px) 26px;
+  position:relative;
+  overflow:hidden;
+  border-bottom:5px solid var(--rojo);
+}
+header.top::after{
+  content:"";
+  position:absolute; right:-60px; top:-60px;
+  width:280px;height:280px;border-radius:50%;
+  background:radial-gradient(circle, rgba(207,20,43,0.18) 0%, rgba(207,20,43,0) 70%);
+}
+.top-inner{
+  display:flex; align-items:center; gap:22px; position:relative; z-index:1;
+  max-width:1180px; margin:0 auto;
+}
+.crest{height:76px; width:auto; flex-shrink:0; filter:drop-shadow(0 3px 8px rgba(0,0,0,.35));}
+.top-text .eyebrow{
+  font-family:var(--mono); font-size:11.5px; letter-spacing:.16em; text-transform:uppercase;
+  color:#ff8a97; margin:0 0 4px;
+}
+.top-text h1{
+  font-family:var(--display); font-weight:800; font-size:clamp(26px,4vw,40px);
+  line-height:.95; margin:0; letter-spacing:.01em; text-transform:uppercase;
+}
+.top-text p.sub{
+  margin:8px 0 0; font-size:14px; color:#c9d4e3; max-width:56ch; line-height:1.4;
+}
+.top-badge{
+  margin-left:auto; text-align:right; font-family:var(--mono); font-size:11px; color:#9fb2cc;
+  display:flex; flex-direction:column; gap:3px; flex-shrink:0;
+}
+.top-badge b{color:#fff; font-size:13px; font-weight:600;}
+
+/* ---------- CONTROL BAR ---------- */
+.controlbar{
+  position:sticky; top:0; z-index:40;
+  background:var(--rojo);
+  color:#fff;
+  box-shadow:0 6px 16px rgba(0,0,0,.15);
+}
+.controlbar-inner{
+  max-width:1180px;margin:0 auto;
+  display:flex; flex-wrap:wrap; align-items:flex-end; gap:14px 22px;
+  padding:14px clamp(16px,4vw,40px);
+}
+.field-group{display:flex; flex-direction:column; gap:4px;}
+.field-group label{
+  font-family:var(--mono); font-size:10.5px; letter-spacing:.09em; text-transform:uppercase; color:#ffd7dc;
+}
+.field-group select, .field-group input[type=text]{
+  background:rgba(255,255,255,.14); border:1px solid rgba(255,255,255,.4); color:#fff;
+  border-radius:3px; padding:7px 10px; font-family:var(--sans); font-size:13.5px; font-weight:500;
+  min-width:170px;
+}
+.field-group select option{color:#111;}
+.field-group select:focus, .field-group input:focus{background:rgba(255,255,255,.22);}
+/* ---------- TABS ---------- */
+.tabs{
+  display:flex; gap:2px; max-width:1180px; margin:0 auto; padding:0 clamp(16px,4vw,40px);
+  border-bottom:2px solid var(--linea); margin-top:22px;
+}
+.tab-btn{
+  font-family:var(--display); font-weight:700; font-size:16px; letter-spacing:.02em; text-transform:uppercase;
+  background:none; border:none; padding:12px 18px 10px; cursor:pointer; color:var(--gris);
+  border-bottom:3px solid transparent; margin-bottom:-2px;
+}
+.tab-btn.active{color:var(--marino); border-bottom-color:var(--rojo);}
+.tab-panel{display:none; padding:26px clamp(16px,4vw,40px) 0;}
+.tab-panel.active{display:block;}
+
+/* ---------- GENERIC ---------- */
+h2.section-title{
+  font-family:var(--display); font-weight:700; text-transform:uppercase; letter-spacing:.01em;
+  font-size:22px; color:var(--marino); margin:0 0 4px;
+}
+p.section-sub{color:var(--gris); font-size:13.5px; margin:0 0 18px; max-width:70ch;}
+.card{
+  background:var(--papel-2); border:1px solid var(--linea); border-radius:6px; padding:18px 20px;
+}
+.grid-2{display:grid; grid-template-columns:1.05fr 1fr; gap:22px;}
+@media (max-width:920px){.grid-2{grid-template-columns:1fr;}}
+@media (max-width:560px){.stat-row{grid-template-columns:repeat(2,1fr);}}
+
+/* ---------- CALCULATOR FORM ---------- */
+.form-row{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:12px;}
+.form-row.full{grid-template-columns:1fr;}
+.form-row label{
+  font-family:var(--mono); font-size:10.5px; letter-spacing:.07em; text-transform:uppercase; color:var(--gris);
+  display:block; margin-bottom:4px;
+}
+.form-row input, .form-row textarea, .form-row select{
+  width:100%; border:1px solid var(--linea); border-radius:4px; padding:8px 10px;
+  font-family:var(--sans); font-size:14px; background:#fbfcfb;
+}
+.form-row input:focus, .form-row textarea:focus{background:#fff; border-color:var(--marino-2);}
+fieldset{border:1px solid var(--linea); border-radius:5px; padding:12px 14px 14px; margin:0 0 14px;}
+legend{font-family:var(--mono); font-size:11px; letter-spacing:.08em; text-transform:uppercase; color:var(--marino); padding:0 6px;}
+.preset-row{display:flex; flex-wrap:wrap; gap:6px; margin-bottom:14px;}
+.preset-btn{
+  font-family:var(--mono); font-size:11.5px; border:1px solid var(--linea); background:#fff;
+  border-radius:20px; padding:5px 12px; cursor:pointer; color:var(--marino);
+}
+.preset-btn:hover{border-color:var(--marino-2); background:#f0f4fa;}
+.save-btn{
+  font-family:var(--display); font-weight:700; text-transform:uppercase; letter-spacing:.03em;
+  background:var(--verde); color:#fff; border:none; border-radius:5px; padding:12px 20px;
+  font-size:15px; cursor:pointer; width:100%; margin-top:4px;
+}
+.save-btn:hover{background:var(--verde-dark);}
+.save-msg{font-size:12.5px; color:var(--verde); font-family:var(--mono); margin-top:8px; min-height:16px;}
+
+/* ---------- RESULT STATS ---------- */
+.stat-row{display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-bottom:16px;}
+.stat-box{background:var(--marino); color:#fff; border-radius:6px; padding:12px 14px;}
+.stat-box .num{font-family:var(--display); font-weight:800; font-size:24px; line-height:1;}
+.stat-box .lbl{font-family:var(--mono); font-size:10px; letter-spacing:.06em; text-transform:uppercase; color:#a9bcd4; margin-top:4px;}
+.classif{
+  border-radius:6px; padding:12px 14px; margin-bottom:16px; font-size:13.5px; line-height:1.45;
+  border-left:5px solid var(--gris);
+}
+.classif b{display:block; font-family:var(--display); font-size:15px; text-transform:uppercase; letter-spacing:.01em; margin-bottom:3px;}
+.classif.densidad-alta{background:#fdeceb; border-color:var(--rojo); color:#7a1120;}
+.classif.densidad-media{background:#fdf3e3; border-color:var(--ambar); color:#6b4a09;}
+.classif.densidad-distancia{background:#e9f5ee; border-color:var(--verde); color:#0d4432;}
+.classif.densidad-sprint{background:#e8eef8; border-color:var(--marino-2); color:#0b2c52;}
+.cat-note{
+  background:#fbfaf4; border:1px dashed #cbb98a; border-radius:6px; padding:10px 12px;
+  font-size:12.5px; color:#5c4c1c; margin-bottom:16px; line-height:1.45;
+}
+.recommend-box{
+  background:#f2f6f2; border-left:5px solid var(--verde); border-radius:6px;
+  padding:12px 14px; margin-bottom:16px; font-size:12.5px; line-height:1.55; color:#0d4432;
+  display:none;
+}
+.recommend-box.show{display:block;}
+.recommend-box b.rec-title{
+  display:block; font-family:var(--display); text-transform:uppercase; letter-spacing:.01em;
+  font-size:14.5px; color:var(--verde-dark); margin-bottom:4px;
+}
+.recommend-box .rec-tag{
+  display:inline-block; font-family:var(--mono); font-size:9.5px; text-transform:uppercase; letter-spacing:.05em;
+  background:var(--verde); color:#fff; padding:2px 7px; border-radius:3px; margin-bottom:6px;
+}
+.recommend-box.saved .rec-tag{background:var(--rojo);}
+.recommend-box .rec-use-btn{
+  margin-top:8px; font-family:var(--mono); font-size:11.5px; background:#fff; border:1px solid var(--verde);
+  color:var(--verde-dark); border-radius:20px; padding:5px 12px; cursor:pointer;
+}
+.recommend-box .rec-use-btn:hover{background:var(--verde); color:#fff;}
+
+/* ---------- PITCH SVG ---------- */
+.pitch-wrap{background:#fff; border:1px solid var(--linea); border-radius:6px; padding:10px;}
+.pitch-legend{display:flex; flex-wrap:wrap; gap:12px; margin-top:10px; font-size:11.5px; color:var(--gris); font-family:var(--mono);}
+.pitch-legend span{display:inline-flex; align-items:center; gap:5px;}
+.dot{width:10px;height:10px;border-radius:50%; display:inline-block;}
+
+/* ---------- LIBRARY ---------- */
+.lib-toolbar{display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-bottom:16px;}
+.lib-toolbar input[type=text]{
+  border:1px solid var(--linea); border-radius:4px; padding:8px 10px; font-size:13.5px; min-width:220px;
+}
+.task-grid{display:grid; grid-template-columns:repeat(auto-fill,minmax(270px,1fr)); gap:14px;}
+.task-card{
+  background:#fff; border:1px solid var(--linea); border-radius:6px; padding:14px 16px; position:relative;
+}
+.task-card h3{font-family:var(--display); font-size:18px; margin:0 0 6px; color:var(--marino); text-transform:uppercase;}
+.tag-row{display:flex; flex-wrap:wrap; gap:5px; margin-bottom:10px;}
+.tag{font-family:var(--mono); font-size:10px; text-transform:uppercase; letter-spacing:.05em; padding:3px 7px; border-radius:3px; background:#eef1ee; color:var(--marino);}
+.tag.md{background:var(--marino); color:#fff;}
+.tag.tipo{background:#e8eef8; color:var(--marino-2);}
+.task-mini-stats{display:flex; gap:14px; font-family:var(--mono); font-size:12px; color:var(--gris); margin-bottom:10px;}
+.task-mini-stats b{color:var(--tinta); font-size:14px;}
+.task-card .del-btn{
+  position:absolute; top:10px; right:10px; background:none; border:none; color:#b9a; cursor:pointer;
+  color:var(--gris); font-size:16px; line-height:1;
+}
+.task-card .del-btn:hover{color:var(--rojo);}
+.empty-state{
+  border:1px dashed var(--linea); border-radius:6px; padding:36px 20px; text-align:center; color:var(--gris);
+}
+.empty-state b{display:block; font-family:var(--display); font-size:19px; color:var(--marino); margin-bottom:6px; text-transform:uppercase;}
+
+/* ---------- REFERENCE TAB ---------- */
+.ref-block{margin-bottom:34px;}
+table.ref-table{width:100%; border-collapse:collapse; font-size:13px;}
+table.ref-table th{
+  text-align:left; font-family:var(--mono); font-size:10.5px; letter-spacing:.06em; text-transform:uppercase;
+  color:#fff; background:var(--marino); padding:8px 10px;
+}
+table.ref-table td{padding:8px 10px; border-bottom:1px solid var(--linea); vertical-align:top;}
+table.ref-table tr:nth-child(even) td{background:#f7f8f6;}
+.micro-chart{display:flex; align-items:flex-end; gap:10px; height:160px; margin:18px 0 6px; padding:0 4px;}
+.micro-col{flex:1; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; height:100%;}
+.micro-bar{width:100%; border-radius:4px 4px 0 0; background:var(--marino-2);}
+.micro-col.peak .micro-bar{background:var(--rojo);}
+.micro-col .day-lbl{font-family:var(--mono); font-size:11px; margin-top:6px; color:var(--marino); font-weight:600;}
+.micro-col .day-type{font-size:10.5px; color:var(--gris); text-align:center;}
+.source-list{list-style:none; margin:0; padding:0; font-size:12.5px; color:var(--gris);}
+.source-list li{padding:8px 0; border-bottom:1px solid var(--linea);}
+.source-list a{color:var(--marino-2);}
+.note-box{background:#eef4f0; border-left:5px solid var(--verde); border-radius:5px; padding:12px 16px; font-size:13.5px; line-height:1.5; margin-bottom:16px;}
+.note-box.warn{background:#fdf3e3; border-color:var(--ambar);}
+
+footer.app-footer{max-width:1180px; margin:40px auto 0; padding:16px clamp(16px,4vw,40px); color:var(--gris); font-size:11.5px; font-family:var(--mono); border-top:1px solid var(--linea);}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="top-inner">
+    <img class="crest" src="assets/logo.png" alt="Escudo Racing Club Ferrol">
+    <div class="top-text">
+      <p class="eyebrow">Racing Club Ferrol · Cantera</p>
+      <h1>Área de Rendimiento y Salud</h1>
+      <p class="sub">Control de carga y diseño de tareas según estructura microciclo y categoría.</p>
+    </div>
+    <div class="top-badge">
+      <span>Coordinación RCF</span>
+      <b id="taskCountBadge">0 tareas guardadas</b>
+    </div>
+  </div>
+</header>
+
+<div class="controlbar">
+  <div class="controlbar-inner">
+    <div class="field-group">
+      <label for="filtCategoria">Categoría</label>
+      <select id="filtCategoria"></select>
+    </div>
+    <div class="field-group">
+      <label for="filtMD">Día de microciclo</label>
+      <select id="filtMD">
+        <option value="">Todos</option>
+      </select>
+    </div>
+    <div class="field-group">
+      <label for="filtTipo">Tipo de sesión</label>
+      <select id="filtTipo">
+        <option value="">Todos</option>
+      </select>
+    </div>
+    <div class="field-group">
+      <label for="filtPeriodo">Periodo</label>
+      <input type="text" id="filtPeriodo" placeholder="PP1, MC1…">
+    </div>
+  </div>
+</div>
+
+<div class="app">
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="calc">Calculadora</button>
+    <button class="tab-btn" data-tab="lib">Biblioteca de tareas</button>
+    <button class="tab-btn" data-tab="ref">Campos y referencia</button>
+  </div>
+
+  <!-- ===================== TAB 1: CALCULADORA ===================== -->
+  <section class="tab-panel active" id="tab-calc">
+    <h2 class="section-title">Carga de tarea</h2>
+    <p class="section-sub">Introduce las dimensiones y los roles de jugador de la tarea.</p>
+
+    <div class="grid-2">
+      <!-- FORM -->
+      <div class="card">
+        <div class="form-row full">
+          <label for="taskName">Nombre de la tarea</label>
+          <input type="text" id="taskName" placeholder="Ej. Rondo 5v5+3 con dos comodines exteriores">
+        </div>
+
+        <div id="taskRecommendation" class="recommend-box"></div>
+
+        <div class="preset-row" id="presetRow"></div>
+
+        <fieldset>
+          <legend>Campo real (opcional)</legend>
+          <div class="form-row full">
+            <label for="campoSelect">Usar como fondo</label>
+            <select id="campoSelect">
+              <option value="">Genérico (solo la zona de la tarea)</option>
+              <option value="gandara">A Gándara</option>
+              <option value="aneiros">Aneiros (Serantes)</option>
+            </select>
+          </div>
+          <div class="form-row" id="campoDimsRow" style="display:none; margin-top:10px;">
+            <div>
+              <label for="campoLargo">Largo campo real (m)</label>
+              <input type="number" id="campoLargo" min="1" step="0.5" value="0">
+            </div>
+            <div>
+              <label for="campoAncho">Ancho campo real (m)</label>
+              <input type="number" id="campoAncho" min="1" step="0.5" value="0">
+            </div>
+          </div>
+          <p id="campoNota" style="font-size:11px; color:var(--gris); margin:8px 0 0; display:none; line-height:1.4;"></p>
+        </fieldset>
+
+        <fieldset>
+          <legend>Dimensiones</legend>
+          <div class="form-row">
+            <div>
+              <label for="largo">Largo (m)</label>
+              <input type="number" id="largo" min="1" step="0.5" value="30">
+            </div>
+            <div>
+              <label for="ancho">Ancho (m)</label>
+              <input type="number" id="ancho" min="1" step="0.5" value="20">
+            </div>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Jugadores</legend>
+          <div class="form-row">
+            <div>
+              <label for="equipoA">Equipo A (dentro)</label>
+              <input type="number" id="equipoA" min="0" value="5">
+            </div>
+            <div>
+              <label for="equipoB">Equipo B (dentro)</label>
+              <input type="number" id="equipoB" min="0" value="5">
+            </div>
+          </div>
+          <div class="form-row">
+            <div>
+              <label for="equipoC">Equipo C (opcional)</label>
+              <input type="number" id="equipoC" min="0" value="0">
+            </div>
+            <div>
+              <label for="comodines">Comodines por dentro</label>
+              <input type="number" id="comodines" min="0" value="0">
+            </div>
+          </div>
+          <div class="form-row">
+            <div>
+              <label for="exteriores">Jugadores por fuera / apoyos</label>
+              <input type="number" id="exteriores" min="0" value="0">
+            </div>
+            <div>
+              <label for="porteros">Porteros</label>
+              <select id="porteros">
+                <option value="0">0</option>
+                <option value="1">1</option>
+                <option value="2">2</option>
+              </select>
+            </div>
+          </div>
+        </fieldset>
+
+        <fieldset>
+          <legend>Series y tiempos</legend>
+          <div class="form-row">
+            <div>
+              <label for="series">Series</label>
+              <input type="number" id="series" min="1" step="1" value="4">
+            </div>
+            <div>
+              <label for="tiempoSerie">Tiempo por serie (min)</label>
+              <input type="number" id="tiempoSerie" min="0" step="0.5" value="4">
+            </div>
+          </div>
+          <div class="form-row">
+            <div>
+              <label for="descansoMicro">Descanso micro (min)</label>
+              <input type="number" id="descansoMicro" min="0" step="0.5" value="1">
+            </div>
+            <div>
+              <label for="tiempoTotal">Tiempo total (min)</label>
+              <input type="text" id="tiempoTotal" value="0" readonly style="background:#eef1ee; color:var(--marino); font-family:var(--mono); font-weight:600;">
+            </div>
+          </div>
+        </fieldset>
+        <p style="font-size:11.5px; color:var(--gris); margin:-10px 0 14px;">En formatos muy cortos e intensos (≤45 s) la intensidad decae ya en la 3ª–4ª repetición: usa un ratio trabajo:descanso de al menos 1:4.</p>
+
+        <div class="form-row full">
+          <label for="taskNotes">Notas / objetivo (opcional)</label>
+          <textarea id="taskNotes" rows="2" placeholder="Objetivo táctico o físico de la tarea"></textarea>
+        </div>
+
+        <button class="save-btn" id="saveTaskBtn">Guardar tarea en la biblioteca</button>
+        <div class="save-msg" id="saveMsg"></div>
+      </div>
+
+      <!-- RESULTS -->
+      <div>
+        <div class="stat-row">
+          <div class="stat-box"><div class="num" id="statArea">0</div><div class="lbl">Área total (m²)</div></div>
+          <div class="stat-box"><div class="num" id="statPlayers">0</div><div class="lbl">Jugadores totales</div></div>
+          <div class="stat-box"><div class="num" id="statApp">0</div><div class="lbl">m² / jugador</div></div>
+          <div class="stat-box"><div class="num" id="statTiempo">0</div><div class="lbl">Tiempo total (min)</div></div>
+        </div>
+
+        <div class="classif" id="classifBox">
+          <b id="classifTitle">—</b>
+          <span id="classifText"></span>
+          <div id="classifEtiqueta" style="margin-top:8px; font-family:var(--mono); font-size:11.5px; text-transform:uppercase; letter-spacing:.05em;"></div>
+        </div>
+        <p style="font-size:11.5px; color:var(--gris); margin:-10px 0 16px;">m²/jugador calculado repartiendo el espacio solo entre quienes lo comparten: excluye porteros (convención Riboli 2020 / de Dios-Álvarez 2024) y jugadores exteriores/apoyo. Los comodines siempre cuentan, porque se registran como interiores.</p>
+
+        <div class="card" style="margin-bottom:16px; padding:14px 16px;">
+          <div class="form-row" style="margin-bottom:6px; grid-template-columns:1fr;">
+            <div>
+              <label for="indiceIntensidad">Índice de intensidad específica (multiplicador RPE)</label>
+              <select id="indiceIntensidad">
+                <option value="0.5">0.5</option>
+                <option value="0.8">0.8</option>
+                <option value="1.0" selected>1.0</option>
+                <option value="1.5">1.5</option>
+                <option value="2.0">2.0 (Partido)</option>
+              </select>
+            </div>
+          </div>
+          <p style="font-size:12px; color:var(--gris); margin:6px 0 0; line-height:1.45;">Coeficiente orientativo para ponderar el RPE de la tarea según su exigencia específica: 0.5 muy suave, 0.8 suave-moderado, 1.0 estándar, 1.5 exigente, 2.0 competición.</p>
+        </div>
+
+        <div class="cat-note" id="catNote" style="display:none;"></div>
+
+        <div class="pitch-wrap">
+          <svg id="pitchSvg" viewBox="0 0 760 460" width="100%" height="auto"></svg>
+          <div class="pitch-legend" id="pitchLegend"></div>
+          <p style="font-size:11px; color:var(--gris); font-family:var(--mono); margin:6px 0 0;">Cuadrícula de referencia cada 5 m, a escala real de la tarea.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===================== TAB 2: BIBLIOTECA ===================== -->
+  <section class="tab-panel" id="tab-lib">
+    <h2 class="section-title">Biblioteca de tareas</h2>
+    <p class="section-sub">Usa los filtros de categoría, día de microciclo y tipo de sesión de la barra superior para revisar el histórico de tareas guardadas.</p>
+    <div class="lib-toolbar">
+      <input type="text" id="librarySearch" placeholder="Buscar por nombre…">
+      <span id="libCount" style="font-family:var(--mono); font-size:12px; color:var(--gris);"></span>
+    </div>
+    <div class="task-grid" id="taskGrid"></div>
+  </section>
+
+  <!-- ===================== TAB 3: REFERENCIA ===================== -->
+  <section class="tab-panel" id="tab-ref">
+    <h2 class="section-title">Campos y referencia científica</h2>
+    <p class="section-sub">Formatos oficiales de campo, rangos de densidad (m²/jugador), modelo semanal de microciclo, diferencias por categoría y nivel de evidencia. Basado en el resumen de investigación de Patricia Sánchez Rodeiro (2026).</p>
+
+    <div class="ref-block">
+      <h3 style="font-family:var(--display); text-transform:uppercase; color:var(--marino); font-size:17px;">Formatos oficiales de campo</h3>
+      <table class="ref-table">
+        <thead><tr><th>Formato</th><th>Jugadores</th><th>Largo</th><th>Ancho</th><th>Área aprox.</th><th>Fuente</th></tr></thead>
+        <tbody id="fieldFormatsTable"></tbody>
+      </table>
+    </div>
+
+    <div class="ref-block">
+      <h3 style="font-family:var(--display); text-transform:uppercase; color:var(--marino); font-size:17px;">Campos del club (fondo real en el esquema)</h3>
+      <p class="section-sub">Selecciona uno de estos campos en la calculadora ("Campo real") para dibujar la tarea sobre su forma real, recta y a escala, con las marcas reglamentarias correctamente proporcionadas.</p>
+      <table class="ref-table">
+        <thead><tr><th>Campo</th><th>Largo</th><th>Ancho</th><th>Área grande</th><th>Nota</th></tr></thead>
+        <tbody id="camposClubTable"></tbody>
+      </table>
+    </div>
+
+    <div class="ref-block">
+      <h3 style="font-family:var(--display); text-transform:uppercase; color:var(--marino); font-size:17px;">Guía rápida para preparadores físicos: tipo de sesión → m²/jugador y formato</h3>
+      <p class="section-sub">Referencia directa para diseñar la tarea: qué densidad (m²/jugador, sin porteros) y qué formato orientativo corresponde a cada etiqueta de "Tipo de sesión" del calculador.</p>
+      <table class="ref-table">
+        <thead><tr><th>Tipo de sesión</th><th>m²/jugador orientativo</th><th>Formato / nº jugadores orientativo</th><th>Densidad acc/dec</th><th>Objetivo físico dominante</th></tr></thead>
+        <tbody id="sessionGuideTable"></tbody>
+      </table>
+      <div class="note-box" style="margin-top:14px;">Regla de base: &lt;150 m²/jug. = estímulo mecánico/neuromuscular (acc/dec, duelos) → <b>Tensión</b>. 150–250 m²/jug. = rango intermedio → <b>Mixto</b>. &gt;250 m²/jug. = estímulo locomotor/alta velocidad → <b>Duración</b>. Velocidad pura exige además pocos jugadores por el espacio disponible, no solo área grande. El calculador aplica esta regla y sugiere la etiqueta automáticamente a partir de la densidad calculada. El m²/jugador solo reparte el espacio entre quienes lo comparten físicamente: no cuentan porteros ni jugadores exteriores/apoyo (nunca entran en la tarea); los comodines sí cuentan siempre, porque se registran como interiores.</div>
+    </div>
+
+    <div class="ref-block">
+      <h3 style="font-family:var(--display); text-transform:uppercase; color:var(--marino); font-size:17px;">Densidad de referencia en juegos reducidos (m²/jugador)</h3>
+      <table class="ref-table">
+        <thead><tr><th>Estudio / contexto</th><th>Rango ApP</th><th>Hallazgo principal</th></tr></thead>
+        <tbody id="densityTable"></tbody>
+      </table>
+      <div class="note-box warn" style="margin-top:14px;">Aviso de comparabilidad: ni los estudios ni las guías prácticas definen el área por jugador igual — Riboli y de Dios-Álvarez excluyen porteros del cálculo; Praça incluye porteros y comodines interiores; la guía visual de R. Tejero (más abajo) incluye porteros y comodines. La calculadora de esta herramienta usa la convención de Riboli/de Dios-Álvarez (excluye porteros, incluye comodines por dentro) para poder aplicar un único criterio a todas las tareas — por eso su m²/jugador no tiene por qué coincidir exactamente con el de otras fuentes para el mismo formato.</div>
+    </div>
+
+    <div class="ref-block">
+      <h3 style="font-family:var(--display); text-transform:uppercase; color:var(--marino); font-size:17px;">Guía de formatos Small / Medium / Large SSG</h3>
+      <p class="section-sub">Dimensiones y ApP orientativos por formato — infografía de síntesis práctica de R. Tejero (preparador físico), basada en Casamichana, Hill-Haas, Clemente, Olthof, Riboli, Aguiar, Owen y Rampinini, entre otros. Su ApP incluye porteros y comodines (ver aviso de comparabilidad arriba); los presets de la calculadora usan estas mismas dimensiones, pero el m²/jugador que verás allí se calcula con la convención propia de esta herramienta.</p>
+      <table class="ref-table">
+        <thead><tr><th>Bloque</th><th>Formato</th><th>Meta</th><th>ApP (m²/jug., su convención)</th><th>Dimensiones</th><th>Área total</th></tr></thead>
+        <tbody id="ssgFormatTable"></tbody>
+      </table>
+      <div class="note-box" style="margin-top:14px;"><b>Small SSG</b> (alta carga mecánica): mayor densidad táctica, más aceleraciones/cambios de dirección/contactos, mayor FC y carga interna. <b>Medium SSG</b> (equilibrio físico-táctico): equilibrio carga física/táctica, favorece decisiones bajo presión, mayor variedad técnico-táctica. <b>Large SSG</b> (alta especificidad): mayor distancia recorrida, HSR y sprint; más profundidad, rupturas y transiciones; mayor especificidad competitiva.</div>
+    </div>
+
+    <div class="ref-block">
+      <h3 style="font-family:var(--display); text-transform:uppercase; color:var(--marino); font-size:17px;">Reglas prácticas de diseño espacial</h3>
+      <table class="ref-table">
+        <thead><tr><th>Variable</th><th>Efecto</th><th>Resultado</th></tr></thead>
+        <tbody id="spatialRulesTable"></tbody>
+      </table>
+      <div class="note-box warn" style="margin-top:14px;">Matiz práctico (misma fuente): la misma densidad baja no significa lo mismo según el tamaño del formato — en 1v1-4v4 suele leerse como estímulo neuromuscular (acc/dec/cambios de dirección), mientras que en 5v5-10v10 una densidad baja se usa más para recuperación/activación que para máxima exigencia mecánica. Es una lectura práctica razonable, pero no proviene de un metaanálisis específico: trátala como complemento a los umbrales ApP100/ApP200/ApP300, no como sustituto.</div>
+    </div>
+
+    <div class="ref-block">
+      <h3 style="font-family:var(--display); text-transform:uppercase; color:var(--marino); font-size:17px;">Estructura de series por bloque de formato</h3>
+      <table class="ref-table">
+        <thead><tr><th>Bloque</th><th>Objetivo físico</th><th>Sets</th><th>Trabajo</th><th>Descanso</th><th>Volumen total</th></tr></thead>
+        <tbody id="seriesStructureTable"></tbody>
+      </table>
+    </div>
+
+    <div class="ref-block">
+      <h3 style="font-family:var(--display); text-transform:uppercase; color:var(--marino); font-size:17px;">Modelo semanal de microciclo</h3>
+      <p class="section-sub">Carga relativa orientativa por día, adaptada de estudios en fútbol profesional y de academia (ver fuentes). El patrón bien documentado en profesionales es ondulatorio: pico en MD-4/MD-3 y descenso progresivo hacia MD-1.</p>
+      <div class="micro-chart" id="microChart"></div>
+      <table class="ref-table" style="margin-top:16px;">
+        <thead><tr><th>Día</th><th>Objetivo de carga</th><th>Diseño de tarea recomendado</th></tr></thead>
+        <tbody id="microTable"></tbody>
+      </table>
+      <div class="note-box" style="margin-top:14px;">En clave de Periodización Táctica/morfociclo, cada día trabaja una "dimensión" (tensión, duración, velocidad de contracción) y la carga se entiende como intensidad táctica de la situación, no solo como volumen físico aislado.</div>
+    </div>
+
+    <div class="ref-block">
+      <h3 style="font-family:var(--display); text-transform:uppercase; color:var(--marino); font-size:17px;">Diferencias entre categorías</h3>
+      <table class="ref-table">
+        <thead><tr><th>Categoría</th><th>Área relativa por jugador</th><th>Duración de serie</th><th>Comodines/superioridad</th><th>Densidad acc/dec</th></tr></thead>
+        <tbody id="categoryTable"></tbody>
+      </table>
+      <div class="note-box" style="margin-top:14px;">La demanda de una misma tarea crece con la edad/madurez: en un 4v4+2 idéntico, U19 muestra demandas físicas mayores que U17. Las diferencias más marcadas y la mayor vulnerabilidad se dan alrededor del pico de velocidad de crecimiento (PHV), donde puede haber pérdida transitoria de coordinación.</div>
+      <div class="note-box warn">La edad biológica puede diferir 2–4 años entre jugadores de la misma edad cronológica en el tramo del PHV. Si mides GPS en categorías de base, usa % de velocidad máxima individual en vez de umbrales absolutos (km/h) para clasificar alta intensidad.</div>
+    </div>
+
+    <div class="ref-block">
+      <h3 style="font-family:var(--display); text-transform:uppercase; color:var(--marino); font-size:17px;">Comodines y superioridad numérica</h3>
+      <p style="font-size:13.5px; line-height:1.6;">Jugar en superioridad numérica reduce de forma consistente la intensidad fisiológica (FC media, tiempo &gt;90% FCmáx, TRIMP, RPE) y la carga física de alta intensidad (distancia total, sprints, aceleraciones), aumentando la actividad de baja intensidad; la inferioridad numérica aumenta la carga. Los comodines/floaters son, por tanto, una herramienta validada para <b>bajar la carga</b> de jugadores concretos: vuelta a la competición tras lesión, jugadores menos maduros o jornadas de descarga — el jugador comodín soporta sistemáticamente menos demanda que el jugador regular, lo que permite dosificar de forma individual dentro de la misma tarea. La posición del comodín también importa: uno que juega por dentro comparte y reduce la densidad del espacio interior (así se registra en esta herramienta, en el campo "Comodines por dentro"); un jugador que solo actúa como pasador exterior y nunca entra en la tarea no comparte ese espacio — regístralo en "Jugadores por fuera / apoyos", que no cuenta en el m²/jugador.</p>
+    </div>
+
+    <div class="ref-block">
+      <h3 style="font-family:var(--display); text-transform:uppercase; color:var(--marino); font-size:17px;">Posesión vs. finalización con portería</h3>
+      <p style="font-size:13.5px; line-height:1.6;">Los juegos de posesión generan más carga que los de finalización con portería y portero: frente al formato con portería, la posesión eleva la FC media +4,35%, la FC máxima +6,43%, el tiempo &gt;90% FCmáx +39,7%, la RPE +24,2%, la distancia total +12,6% y las aceleraciones altas +23,6% — el efecto es aún mayor cuando participan porteros. Añadir porteros/porterías reduce la intensidad media pero aumenta la organización táctica; usar mini-porterías o líneas en lugar de portería grande con portero incrementa los duelos y la carga neuromuscular.</p>
+    </div>
+
+    <div class="ref-block">
+      <h3 style="font-family:var(--display); text-transform:uppercase; color:var(--marino); font-size:17px;">Reglas de toque</h3>
+      <p style="font-size:13.5px; line-height:1.6;">Limitar los toques (1–2 toques) aumenta la intensidad fisiológica y la RPE en adultos, e incrementa el número de acciones técnicas, aunque también los errores y pérdidas; la respuesta en distancia no cambia de forma consistente. En categorías jóvenes la evidencia es escasa e inconsistente: úsese como palanca secundaria de intensidad, no como criterio principal de diseño de carga.</p>
+    </div>
+
+    <div class="ref-block">
+      <h3 style="font-family:var(--display); text-transform:uppercase; color:var(--marino); font-size:17px;">Duración de serie, recuperación y densidad</h3>
+      <p style="font-size:13.5px; line-height:1.6;">Aumentar la duración de la serie reduce ligeramente la intensidad (de 4 a 6 minutos la FC baja de ~89,5% a ~87,8% FCmáx, un cambio probablemente poco relevante para la adaptación); las series continuas de 12 minutos mantienen mejor la calidad técnica que fraccionarlas en 2×6 o 3×4. Recuperaciones más cortas entre series aumentan la carga interna (FC) y la distancia a baja intensidad; recuperaciones más largas permiten más distancia a alta intensidad y sprint. En formatos muy cortos e intensos (p. ej. 1v1 de 30–45 s), la intensidad decae ya en la 3ª–4ª repetición: se sugiere un ratio trabajo:descanso de al menos 1:4, incluso 1:6, para sostener la calidad.</p>
+    </div>
+
+    <div class="ref-block">
+      <h3 style="font-family:var(--display); text-transform:uppercase; color:var(--marino); font-size:17px;">Metodologías públicas comparadas</h3>
+      <p style="font-size:13.5px; line-height:1.6;">El modelo de Roca (entrenamiento estructurado) clasifica las tareas en 5 niveles de especificidad —genérico, general, dirigido, especial, competitivo— con un índice de especificidad que actúa como proxy de carga cuando no hay GPS; es el marco público más extendido en el fútbol formativo español. La Periodización Táctica (Vítor Frade) distribuye la carga semanal por dimensión del juego (tensión de la contracción, duración del esfuerzo, velocidad de contracción). El Entrenamiento Estructurado (Francisco Seirul·lo, FC Barcelona) organiza la carga por estructuras del jugador (condicional, cognitiva, socio-afectiva…) mediante situaciones simuladoras preferenciales. Ninguna app comercial de banco de tareas publica una taxonomía de carga validada científicamente: catalogan contenido, no dosis fisiológica.</p>
+    </div>
+
+    <div class="ref-block">
+      <h3 style="font-family:var(--display); text-transform:uppercase; color:var(--marino); font-size:17px;">Nivel de evidencia y cautelas</h3>
+      <div class="note-box warn">La mayoría de revisiones sistemáticas y meta-análisis de juegos reducidos tienen calidad metodológica baja o críticamente baja según AMSTAR-2: las direcciones del efecto son fiables, las magnitudes exactas menos.</div>
+      <div class="note-box warn">Los umbrales de m²/jugador proceden de futbolistas profesionales o jóvenes de élite con GPS; su traslado a fútbol formativo sin GPS es una estimación que debe validarse localmente con session-RPE y wellness.</div>
+      <div class="note-box warn">No existe ningún <i>position statement</i> de una sociedad científica específico sobre carga en tareas de fútbol formativo. La base disponible son dos consensos generales (Bourdon et al. 2017; NSCA LTAD, Lloyd et al. 2016) más una literatura amplia y heterogénea de juegos reducidos.</div>
+      <div class="note-box warn">La restricción de toques y el efecto táctico de los comodines en categorías jóvenes tienen evidencia escasa e inconsistente. La session-RPE es válida en cadete/juvenil, pero su correlación con la frecuencia cardíaca es variable en alevín/infantil — interpretar con cautela y considerar escalas pictográficas/OMNI en esas edades.</div>
+    </div>
+
+    <div class="ref-block">
+      <h3 style="font-family:var(--display); text-transform:uppercase; color:var(--marino); font-size:17px;">Hoja de ruta de implementación</h3>
+      <table class="ref-table">
+        <thead><tr><th>Fase</th><th>Acciones</th></tr></thead>
+        <tbody id="roadmapTable"></tbody>
+      </table>
+      <div class="note-box warn" style="margin-top:14px;">Recalibrar el sistema si: la correlación carga-etiqueta vs. session-RPE es baja (r&lt;0,5) en una categoría; el wellness cae de forma sostenida o el CMJ desciende por debajo del límite habitual del jugador tras bloques de alta densidad de acc/dec (entonces reducir la proporción de tareas con ApP&lt;150 y aumentar la recuperación entre series); o si se incorpora GPS (recalibrar los umbrales de m²/jugador con datos propios).</div>
+    </div>
+
+    <div class="ref-block">
+      <h3 style="font-family:var(--display); text-transform:uppercase; color:var(--marino); font-size:17px;">Fuentes consultadas</h3>
+      <ul class="source-list" id="sourcesList"></ul>
+    </div>
+  </section>
+
+  <footer class="app-footer">Área de Rendimiento y Salud · Racing Club Ferrol — Herramienta de apoyo para cuerpo técnico y preparación física. Las clasificaciones de densidad son orientativas y deben contrastarse con el criterio del cuerpo técnico y, si existen, los datos propios de cada categoría.</footer>
+</div>
+
+<script>
+(function(){
+
+/* ============================================================
+   DATOS FIJOS
+   ============================================================ */
+const CATEGORIES = ["Alevín F8","Alevín F11","Infantil","Cadete","Juvenil","Infantil Fem.","Cadete Fem.","Senior Fem."];
+
+const MD_DAYS = ["MD-4","MD-3","MD-2","MD-1","MD","MD+1","MD+2"];
+
+const TASK_TYPES = ["Recuperación","Regenerativo / Compensatorio","Duración","Tensión","Velocidad","Tensión / Velocidad","Mixto","Duración / Velocidad","Activación / Prepartido","Duración / Mixto"];
+
+const PRESETS = [
+  {label:"1v1", largo:10, ancho:8, a:1, b:1, ext:0, com:0, gk:0},
+  {label:"1v1 mini", largo:12, ancho:8, a:1, b:1, ext:0, com:0, gk:0},
+  {label:"2v2", largo:16, ancho:12, a:2, b:2, ext:0, com:0, gk:0},
+  {label:"2v2 mini", largo:18, ancho:12, a:2, b:2, ext:0, com:0, gk:0},
+  {label:"2v2+2POR", largo:22, ancho:16, a:2, b:2, ext:0, com:0, gk:2},
+  {label:"3v3", largo:24, ancho:18, a:3, b:3, ext:0, com:0, gk:0},
+  {label:"3v3 mini", largo:26, ancho:18, a:3, b:3, ext:0, com:0, gk:0},
+  {label:"3v3+2POR", largo:28, ancho:20, a:3, b:3, ext:0, com:0, gk:2},
+  {label:"4v4", largo:30, ancho:22, a:4, b:4, ext:0, com:0, gk:0},
+  {label:"4v4 mini", largo:32, ancho:22, a:4, b:4, ext:0, com:0, gk:0},
+  {label:"4v4+2POR", largo:36, ancho:24, a:4, b:4, ext:0, com:0, gk:2},
+  {label:"5v5", largo:40, ancho:28, a:5, b:5, ext:0, com:0, gk:0},
+  {label:"5v5+POR", largo:44, ancho:30, a:5, b:5, ext:0, com:0, gk:2},
+  {label:"6v6+POR", largo:48, ancho:34, a:6, b:6, ext:0, com:0, gk:2},
+  {label:"7v7+POR", largo:55, ancho:36, a:7, b:7, ext:0, com:0, gk:2},
+  {label:"8v8+POR", largo:60, ancho:40, a:8, b:8, ext:0, com:0, gk:2},
+  {label:"9v9+POR", largo:68, ancho:46, a:9, b:9, ext:0, com:0, gk:2},
+  {label:"10v10+POR", largo:72, ancho:50, a:10, b:10, ext:0, com:0, gk:2},
+  {label:"Rondo 4v2", largo:15, ancho:15, a:4, b:0, ext:0, com:2, gk:0},
+  {label:"Posesión con exteriores", largo:24, ancho:18, a:4, b:4, ext:4, com:0, gk:0},
+];
+
+const FIELD_FORMATS = [
+  ["Fútbol 7","7 v 7","50–65 m","30–45 m","1.500 – 2.925 m²","RFEF / Normas NIDE (CSD)"],
+  ["Fútbol 8","8 v 8","50–65 m","30–45 m","1.500 – 2.925 m²","Reglamento fútbol base España"],
+  ["Fútbol 11 (rango reglamentario)","11 v 11","90–120 m","45–90 m","4.050 – 10.800 m²","IFAB Laws of the Game / RFEF"],
+  ["Fútbol 11 (referencia competición élite)","11 v 11","105 m","68 m","7.140 m²","Estándar habitual de estadios de 1ª división"],
+  ["Fútbol sala","5 v 5","25–42 m","16–25 m","400 – 1.050 m²","FIFA Futsal Laws of the Game"],
+];
+
+// Campos reales del club: se dibujan como fondo (recto, a su propia escala) con marcas
+// reglamentarias, y la zona de la tarea se sitúa centrada dentro. boxW/boxD = ancho y fondo
+// del área grande; si no se conocen exactos, se usa el valor reglamentario estándar.
+const CAMPO_TEMPLATES = {
+  gandara: {
+    nombre: "A Gándara", largo: 92, ancho: 58, boxW: 40, boxD: 16,
+    nota: "Medidas del propio club: largo 92 m (2×46, medio campo a medio campo), ancho 58 m, área grande 40×16 m. Del semicírculo de área al círculo central hay ~17 m.",
+  },
+  aneiros: {
+    nombre: "Aneiros (Serantes)", largo: 100, ancho: 64, boxW: 40.32, boxD: 16.5,
+    nota: "El club no facilitó medición exacta de este campo: se usan dimensiones de referencia estándar (100×64 m, área reglamentaria). Ajusta Largo/Ancho si tienes el dato real.",
+  },
+};
+
+// Guía de formatos SSG/MSG/LSG — transcripción fiel de la infografía de R. Tejero (PF).
+// Su ApP se calcula incluyendo porteros y comodines (convención propia, distinta de la que
+// usa esta calculadora). Se muestra tal cual la publica la fuente, sin recalcular.
+const SSG_FORMAT_GUIDE = [
+  ["Small","1v1","Sin miniporterías","30–50","10 × 8 m","80 m²"],
+  ["Small","1v1","Miniporterías","35–55","12 × 8 m","96 m²"],
+  ["Small","2v2","Sin miniporterías","40–60","16 × 12 m","192 m²"],
+  ["Small","2v2","Miniporterías","45–65","18 × 12 m","216 m²"],
+  ["Small","2v2 + 2 POR","Porterías reglamentarias","50–70","22 × 16 m","352 m²"],
+  ["Medium","3v3","Sin miniporterías","55–75","24 × 18 m","432 m²"],
+  ["Medium","3v3","Miniporterías","60–80","26 × 18 m","468 m²"],
+  ["Medium","3v3 + 2 POR","Porterías reglamentarias","65–85","28 × 20 m","560 m²"],
+  ["Medium","4v4","Sin miniporterías","70–90","30 × 22 m","660 m²"],
+  ["Medium","4v4","Miniporterías","75–95","32 × 22 m","704 m²"],
+  ["Medium","4v4 + 2 POR","Porterías reglamentarias","80–100","36 × 24 m","864 m²"],
+  ["Large","5v5","Sin miniporterías","90–120","40 × 28 m","1.120 m²"],
+  ["Large","5v5 + POR","Porterías reglamentarias","100–130","44 × 30 m","1.320 m²"],
+  ["Large","6v6 + POR","Porterías reglamentarias","120–150","48 × 34 m","1.632 m²"],
+  ["Large","7v7 + POR","Porterías reglamentarias","140–170","55 × 36 m","1.980 m²"],
+  ["Large","8v8 + POR","Porterías reglamentarias","160–200","60 × 40 m","2.400 m²"],
+  ["Large","9v9 + POR","Porterías reglamentarias","180–220","68 × 46 m","3.128 m²"],
+  ["Large","10v10 + POR","Porterías reglamentarias","200–250","72 × 50 m","3.600 m²"],
+];
+
+// Estructura de series por bloque de formato — mismo origen (R. Tejero, PF).
+const SERIES_STRUCTURE = [
+  ["Small · 1v1, 2v2","Intervalo intensivo","2–3","30 s – 2 min","1–2 min","12–20 min"],
+  ["Small · 3v3, 4v4","Intervalo extensivo","2","1–3 min","1–3 min","15–20 min"],
+  ["Medium · 5v5, 6v6, 7v7","Resistencia intensiva","4–6","4–8 min","2 min","15–30 min"],
+  ["Large · 8v8, 9v9, 10v10","Resistencia extensiva","2–6","10–15 min","2 min","20–45 min"],
+];
+
+const SPATIAL_RULES = [
+  ["↑ ApP (más espacio)","Más distancia recorrida a alta velocidad","Más HSR y sprint"],
+  ["↓ ApP (menos espacio)","Más cambios de dirección y contactos","Más aceleraciones, frenadas y presión"],
+  ["Espacios cuadrados","Favorecen el juego interior, apoyos y control","Mayor posesión y circulación"],
+  ["Espacios longitudinales","Favorecen desmarques, transiciones y HSR","Mayor profundidad y rupturas"],
+  ["Porterías reglamentarias","Más acciones de finalización, mayor realismo del juego","Mayor especificidad competitiva"],
+  ["Miniporterías / líneas","Mayor ritmo de juego y finalizaciones rápidas","Más transiciones y decisiones ofensivas"],
+];
+
+const DENSITY_STUDIES = [
+  ["Riboli et al., 2020 (PLOS ONE) — sénior élite, CON portero","187±53 (dist. total) · 262±72 (alta int.) · 177±42 (pot. metab.) · 316±75 (sprint) m²/jug.","Para igualar las demandas del partido en formatos con portero se necesita más espacio por jugador que en posesión sin portero, salvo en sprint, donde ambos formatos exigen un área similar (~295–316 m²/jugador)."],
+  ["Riboli et al., 2020 (PLOS ONE) — sénior élite, SIN portero (posesión)","115±35 (dist. total) · 166±39 (alta int.) · 94±40 (pot. metab.) · 295±99 (sprint) m²/jug.","Orden de exigencia de espacio: sprint &gt; alta intensidad &gt; distancia total ≈ potencia metabólica. Cálculo excluyendo porteros."],
+  ["Praça, Chagas, Bredt y de Andrade, 2022 (meta-análisis, 11 estudios, 221 jug. 10,3–26,0 años)","Efecto del área relativa (d de Cohen)","Áreas relativas mayores → más distancia total (d=0,73), más distancia a alta velocidad (d=0,93) y mayor FC media (d=0,52). Cálculo incluyendo porteros y comodines interiores — convención distinta a Riboli/de Dios-Álvarez."],
+  ["de Dios-Álvarez et al., 2024 — U16/U19 élite (978 observaciones, 15 formatos)","&lt;150 (ApP100) · 151–250 (ApP200) · &gt;251 (ApP300) m²/jugador","Por debajo de 150 m²/jugador se maximiza la carga mecánica (acc/dec) pero no se genera suficiente distancia de alta velocidad; por encima de ~250 m²/jugador se maximiza la carga locomotora y de alta velocidad. Cálculo excluyendo porteros."],
+];
+
+const SESSION_TYPE_GUIDE = [
+  ["Tensión","&lt;150 m²/jug. (ApP100)","Formatos reducidos: 2v2 a 5v5 · mini-porterías o líneas","Alta","Aceleraciones, deceleraciones, duelos, fuerza-velocidad"],
+  ["Duración","150–250 m²/jug. (ApP200), tendiendo al tramo alto","Formatos medianos-grandes: 6v6 a 9v9 · posesión, series largas","Media","Distancia total, resistencia específica, base aeróbica"],
+  ["Velocidad","&gt;250 m²/jug. (ApP300)","Pocos jugadores en espacio amplio: 1v1 a 4v4 · transiciones/carrera lineal","Baja (pocas acc/dec, prioriza velocidad máx.)","Velocidad máxima, sprint, distancia de alta velocidad"],
+  ["Tensión / Velocidad","150–250 m²/jug., con tramos de espacio libre para salir a máxima velocidad","4v4 a 6v6 con transiciones o contraataques","Alta-media","Combina duelos/cambios de dirección con salidas a máxima velocidad"],
+  ["Duración / Velocidad","200 – &gt;250 m²/jug.","Formatos grandes: 7v7 a 9v9 · posesión con líneas de pase largas","Media","Resistencia específica con picos de velocidad"],
+  ["Mixto","150–250 m²/jug.","Variable según la fase de la tarea","Media","Combina estímulo técnico, físico y táctico sin predominancia clara"],
+  ["Duración / Mixto","150–250 m²/jug.","Formatos medianos con objetivo técnico-táctico + físico","Media","Resistencia específica ligada al objetivo técnico-táctico"],
+  ["Activación / Prepartido","Espacio reducido","Formatos pequeños con comodines/superioridad, muy corta duración","Baja (por diseño y duración, no por área)","Activación neuromuscular sin acumular fatiga"],
+  ["Recuperación","Áreas medias con superioridad numérica (comodines)","Posesión en superioridad: 4v2, 5v3","Muy baja","Regenerar sin acumular carga mecánica"],
+  ["Regenerativo / Compensatorio","Áreas medias, baja densidad","Posesión libre, sin oposición intensa","Baja-media (según necesidad individual)","Compensar la carga de los no participantes o descargar"],
+];
+
+// Ejemplos base (referencia Juvenil/Senior) para generar recomendaciones concretas por
+// tipo de sesión: formato de jugadores, dimensiones y series de partida antes de escalar
+// por categoría. Números orientativos, coherentes con la guía anterior.
+const TIPO_BASE = {
+  "Tensión":                      {a:4, b:4, c:0, com:0, ext:0, gk:0, largo:30, ancho:22, series:6, tSerie:3, desc:1},
+  "Duración":                     {a:9, b:9, c:0, com:0, ext:0, gk:2, largo:68, ancho:46, series:3, tSerie:8, desc:2},
+  "Velocidad":                    {a:4, b:4, c:0, com:0, ext:0, gk:0, largo:55, ancho:42, series:4, tSerie:4, desc:3},
+  "Tensión / Velocidad":          {a:5, b:5, c:0, com:0, ext:0, gk:0, largo:48, ancho:34, series:6, tSerie:3, desc:2},
+  "Duración / Velocidad":         {a:7, b:7, c:0, com:0, ext:0, gk:0, largo:68, ancho:50, series:3, tSerie:10, desc:3},
+  "Mixto":                        {a:6, b:6, c:0, com:0, ext:0, gk:0, largo:50, ancho:38, series:4, tSerie:6, desc:2},
+  "Duración / Mixto":             {a:6, b:6, c:0, com:0, ext:0, gk:0, largo:52, ancho:40, series:3, tSerie:8, desc:2},
+  "Activación / Prepartido":      {a:4, b:4, c:0, com:2, ext:0, gk:0, largo:24, ancho:18, series:3, tSerie:2, desc:1},
+  "Recuperación":                 {a:4, b:2, c:0, com:0, ext:0, gk:0, largo:30, ancho:24, series:2, tSerie:6, desc:2},
+  "Regenerativo / Compensatorio": {a:5, b:4, c:0, com:0, ext:0, gk:0, largo:36, ancho:28, series:2, tSerie:8, desc:2},
+};
+
+// Factor de escala lineal (dimensiones) y de duración de serie por categoría, relativo a
+// la referencia Juvenil/Senior — coherente con la tabla "Diferencias entre categorías".
+const CATEGORY_FACTOR = {
+  general:  {dim:1.00, series:1.00, label:"General (elige categoría arriba para ajustar)"},
+  alevin:   {dim:0.62, series:0.55, label:"Alevín"},
+  infantil: {dim:0.76, series:0.70, label:"Infantil"},
+  cadete:   {dim:0.90, series:0.88, label:"Cadete"},
+  juvenil:  {dim:1.00, series:1.00, label:"Juvenil / Senior"},
+};
+
+// Tipo de sesión "típico" de cada día de microciclo, según el modelo semanal — solo se usa
+// para avisar si la combinación día + tipo elegida en la barra no es la habitual.
+const MD_TYPICAL_TIPO = {
+  "MD-4":"Tensión", "MD-3":"Duración", "MD-2":"Velocidad",
+  "MD-1":"Activación / Prepartido", "MD+1":"Recuperación", "MD+2":"Regenerativo / Compensatorio",
+};
+
+const MICRO_MODEL = [
+  {day:"MD+1", tipo:"Recuperación", pct:15},
+  {day:"MD+2", tipo:"Regenerativo", pct:35},
+  {day:"MD-4", tipo:"Pico fuerza/NM", pct:92, peak:true},
+  {day:"MD-3", tipo:"Pico resistencia", pct:100, peak:true},
+  {day:"MD-2", tipo:"Velocidad", pct:55},
+  {day:"MD-1", tipo:"Descarga", pct:28},
+  {day:"MD", tipo:"Competición", pct:95, peak:true},
+];
+
+const MICRO_TABLE = [
+  ["MD+1","Recuperación / compensación","Posesión en superioridad, comodines, áreas medias, baja densidad; compensatorio de mayor carga para no participantes."],
+  ["MD-4","Pico (fuerza/neuromuscular)","Formatos pequeños-medianos, mini-porterías/líneas (duelos), áreas relativas menores-medias, alta densidad de acc/dec."],
+  ["MD-3","Pico (resistencia específica)","Formatos medianos-grandes, áreas relativas mayores, series largas, posesión → mayor carga locomotora y fisiológica."],
+  ["MD-2","Velocidad / aproximación táctica","Áreas grandes con baja densidad para sprint; tareas cortas y de calidad."],
+  ["MD-1","Descarga / activación","Espacios reducidos, formatos pequeños, comodines/superioridad, tareas cortas y de finalización → baja intensidad."],
+];
+
+const CATEGORY_TABLE = [
+  ["Alevín (~10–12 años)","Menor (predominio ApP bajo-medio); prioridad participación y técnica","Cortas (2–4 min)","Uso generoso, para garantizar éxito y bajar intensidad","Moderada; evitar exceso de frenados bruscos"],
+  ["Infantil (~12–14 años)","Introducir progresivamente áreas mayores (transición a F11); atención a circa-PHV","3–5 min","Dosificar; retirar para exigir más","Progresiva"],
+  ["Cadete (~14–16 años)","Rango amplio; mayor tolerancia, pero vigilar estirones (circa/post-PHV)","4–6 min","Según objetivo","Alta, posible"],
+  ["Juvenil (~16–19 años)","Cercano a referencias de adulto (hasta &gt;251 m²/jug. para sprint)","4–6+ min","Según objetivo","Alta"],
+];
+
+const ROADMAP_TABLE = [
+  ["Fase 1 · 0–1 mes","Construir la taxonomía: definir una única fórmula de m²/jugador (excluyendo porteros) y las tres franjas &lt;150 / 150–250 / &gt;250 como base del etiquetado; crear un índice de carga estimada (1–5) por tarea."],
+  ["Fase 2 · 1–2 meses","Diferenciar por microciclo y pretemporada: plantillas de tarea por día (MD+1…MD-1) según el modelo semanal; progresión de pretemporada subiendo área relativa → duración/series → especificidad."],
+  ["Fase 3 · continuo","Ajustar por categoría: aplicar la tabla por edad; individualizar por PHV en infantil/cadete; usar escalas de RPE pictográficas/OMNI en alevín/infantil."],
+  ["Fase 4 · continuo","Validar y recalibrar: correlacionar mensualmente la carga estimada (etiqueta) con la session-RPE real, categoría a categoría."],
+];
+
+const SOURCES = [
+  ["Riboli A, Coratella G, Rampichini S, Cé E, Esposito F (2020). Area per player in small-sided games to replicate the external load and estimated physiological match demands in elite soccer players.","PLOS ONE","https://journals.plos.org/plosone/article?id=10.1371/journal.pone.0229194"],
+  ["Praça GM, Chagas MH, Bredt SDGT, de Andrade AGP (2022). Small-Sided Soccer Games with Larger Relative Areas Result in Higher Physical and Physiological Responses: A Systematic and Meta-Analytical Review.","Journal of Human Kinetics, 81:163–176","https://doi.org/10.2478/hukin-2022-0013"],
+  ["Rábano-Muñoz et al. (2023). The Influence of Pitch Dimensions during Small-Sided Games to Reach Match Physical and Physiological Demands on the Youth Soccer Players.","Sensors","https://www.mdpi.com/1424-8220/23/3/1299"],
+  ["de Dios-Álvarez V, Padrón-Cabo A, Alkain-Villa P, Rey E, Castellano J (2024). Area per Player in Small-Sided Games to Estimate the External Load in Elite Youth Soccer Players.","Journal of Human Kinetics, 95","https://www.ncbi.nlm.nih.gov/pmc/articles/PMC11812169/"],
+  ["The impact of varying small-sided games' pitch sizes on replicating official match physical demands during effective playing time in male professional soccer players (2025).","International Journal of Sport Science","https://www.tandfonline.com/doi/full/10.1080/24748668.2025.2490867"],
+  ["Rodríguez-Fernández A, Clemente FM, Ramírez-Campillo R, Sánchez-Sánchez J (2025). Locomotor and Physiological Demands of Small-Sided Soccer Games in Wildcard and Regular Players.","J. Human Movement / SAGE","https://journals.sagepub.com/doi/10.1177/19417381241257175"],
+  ["Rábano-Muñoz A, Asian-Clemente J, Sáez de Villarreal E, Nayler J, Requena B (2019). Age-Related Differences in the Physical and Physiological Demands during Small-Sided Games with Floaters.","Sports, 7(4):79","https://www.ncbi.nlm.nih.gov/pmc/articles/PMC6524370/"],
+  ["Nunes NA, Gonçalves B, Coutinho D, Travassos B (2020). How Numerical Unbalance Constraints Physical and Tactical Individual Demands of Ball Possession Small-Sided Soccer Games.","Frontiers in Psychology","https://www.ncbi.nlm.nih.gov/pmc/articles/PMC7371931/"],
+  ["Rumpf MC, Jäger J, Lloyd RS, Lochmann M (2026). Manipulating player numbers in small-sided soccer games: effects on numerical superiority and inferiority across physiological, physical, technical, and tactical performance.","Frontiers in Sports and Active Living, 8:1813770","https://doi.org/10.3389/fspor.2026.1813770"],
+  ["Rumpf MC, Jäger J, Lloyd R, Lochmann M (2026). Possession vs. goal scoring during small-sided games in soccer: a narrative mini-review.","Frontiers in Sports and Active Living, 8:1784555","https://doi.org/10.3389/fspor.2026.1784555"],
+  ["Clemente FM, Afonso J, Sarmento H (2021). Effects of small-sided games vs. regular football training on physical fitness in youth: a systematic review with meta-analysis (umbrella review, AMSTAR-2).","PLOS ONE, 16(2):e0247067","https://doi.org/10.1371/journal.pone.0247067"],
+  ["Bourdon PC, Cardinale M, Murray A, Gastin P, Kellmann M, Varley MC, et al. (2017). Monitoring Athlete Training Loads: Consensus Statement.","International Journal of Sports Physiology and Performance, 12(Suppl 2):S2161–S2170","https://doi.org/10.1123/IJSPP.2017-0208"],
+  ["Lloyd RS, Cronin JB, Faigenbaum AD, Haff GG, Howard R, Kraemer WJ, Micheli LJ, Myer GD, Oliver JL (2016). NSCA Position Statement on Long-Term Athletic Development.","Journal of Strength and Conditioning Research, 30(6):1491–1509","https://doi.org/10.1519/JSC.0000000000001387"],
+  ["Hill-Haas SV, Dawson B, Impellizzeri FM, Coutts AJ (2011). Physiology of Small-Sided Games Training in Football: A Systematic Review.","Sports Medicine, 41(3):199–220","https://doi.org/10.2165/11539740-000000000-00000"],
+  ["Weekly external load distribution in football teams of different competitive levels (2024).","PubMed","https://pubmed.ncbi.nlm.nih.gov/39416510/"],
+  ["Effect of training day, match, and length of the microcycle on workload periodization in professional soccer players: a full-season study (2022).","PubMed","https://pubmed.ncbi.nlm.nih.gov/35309541/"],
+  ["Seasonal training and match load and micro-cycle periodization in male Premier League academy soccer players.","Journal of Sports Sciences","https://www.tandfonline.com/doi/full/10.1080/02640414.2021.1899610"],
+  ["Douchet T, Christos P, Christopher C, Nicolas B (2024). Influence of a Modified versus a Typical Microcycle Periodization on the Weekly External Loads and Match Day Readiness in Elite Academy Soccer Players.","Journal of Human Kinetics, 93","https://www.ncbi.nlm.nih.gov/pmc/articles/PMC11307180/"],
+  ["Physical Training in Football: Industry Practices and Key Exercises (2026).","Barça Innovation Hub","https://barcainnovationhub.fcbarcelona.com/blog/physical-training-in-football-industry-practices-and-key-exercises/"],
+];
+
+/* ============================================================
+   ESTADO
+   ============================================================ */
+let STATE = { tasks: [] };
+let activeTab = "calc";
+let libFilterText = "";
+
+/* ============================================================
+   STORAGE
+   Usa window.storage cuando está disponible (artefactos de Claude.ai);
+   si no existe (alojado en GitHub Pages, abierto como archivo local, etc.)
+   cae automáticamente a localStorage del navegador. En ese modo los datos
+   quedan guardados solo en ese navegador/dispositivo, no se comparten
+   entre compañeros ni entre dispositivos.
+   ============================================================ */
+const STORAGE_KEY = "rcf_dashboard_data";
+const hasClaudeStorage = typeof window.storage !== "undefined" && window.storage !== null;
+
+async function loadState(){
+  try{
+    if(hasClaudeStorage){
+      const res = await window.storage.get(STORAGE_KEY);
+      if(res && res.value){
+        const parsed = JSON.parse(res.value);
+        STATE.tasks = parsed.tasks || [];
+      }
+    } else {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if(raw){
+        const parsed = JSON.parse(raw);
+        STATE.tasks = parsed.tasks || [];
+      }
+    }
+  }catch(e){
+    // no hay datos guardados todavía: se usan los valores por defecto en memoria
+  }
+}
+async function saveState(){
+  try{
+    if(hasClaudeStorage){
+      await window.storage.set(STORAGE_KEY, JSON.stringify(STATE));
+    } else {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(STATE));
+    }
+  }catch(e){
+    console.error("No se pudo guardar en el almacenamiento:", e);
+  }
+}
+
+/* ============================================================
+   HELPERS
+   ============================================================ */
+function el(id){ return document.getElementById(id); }
+function num(id){ const v = parseFloat(el(id).value); return isNaN(v) ? 0 : v; }
+
+function classify(app){
+  if(app <= 0) return null;
+  if(app < 150) return {
+    cls:"densidad-alta",
+    title:"ApP100 — estímulo mecánico",
+    text:"Por debajo de 150 m²/jugador se maximiza la carga mecánica (aceleraciones/deceleraciones) pero no se genera suficiente distancia de alta velocidad respecto al partido oficial.",
+    etiqueta:"Tensión"
+  };
+  if(app <= 250) return {
+    cls:"densidad-media",
+    title:"ApP200 — rango intermedio",
+    text:"Rango de transición entre estímulo mecánico y locomotor: combina exigencia técnica con más espacio para acelerar.",
+    etiqueta:"Mixto"
+  };
+  return {
+    cls:"densidad-sprint",
+    title:"ApP300 — estímulo locomotor",
+    text:"Por encima de ~250 m²/jugador se maximiza la carga locomotora y de alta velocidad, acercándose a las demandas de sprint del partido oficial.",
+    etiqueta:"Duración"
+  };
+}
+
+function catIsPrePHV(catName){
+  return /alev|infantil/i.test(catName || "");
+}
+
+/* ============================================================
+   PITCH SVG
+   ============================================================ */
+function seededRandom(seed){
+  let s = seed % 2147483647;
+  if (s <= 0) s += 2147483646;
+  return function(){
+    s = (s * 16807) % 2147483647;
+    return (s - 1) / 2147483646;
+  };
+}
+
+// Portería a escala (7.32 m de ancho reglamentario).
+function goalMouth(side, scale, x0, fw, midY){
+  const width = 7.32*scale, depth = Math.max(6, 2*scale);
+  const y = midY - width/2;
+  const x = side==="left" ? x0-depth : x0+fw;
+  return `<rect x="${x}" y="${y}" width="${depth}" height="${width}" fill="none" stroke="#ffffff" stroke-width="2.5"/>`;
+}
+
+function triangleMarker(px, py, size, color){
+  const h = size*1.7, w = size*1.6;
+  return `<polygon points="${px},${py-h*0.55} ${px-w/2},${py+h*0.45} ${px+w/2},${py+h*0.45}" fill="${color}" stroke="#ffffff" stroke-width="1.3"/>`;
+}
+
+// Marcas reglamentarias de un extremo del CAMPO REAL (no de la tarea): área grande a su
+// anchura/fondo real, área pequeña y arco estándar (11 m / 9.15 m), a la misma escala que
+// el resto del esquema — aquí sí tienen sentido porque el rectángulo es el campo completo.
+function endMarkingsReal(side, scale, x0, fw, midY, boxWreal, boxDreal){
+  const boxDepth = boxDreal*scale, boxWidth = boxWreal*scale;
+  const gaDepth = 5.5*scale, gaWidth = 18.32*scale;
+  const spotDist = 11*scale;
+  const arcR = 9.15*scale;
+  const chordHalf = Math.sqrt(Math.max(0, 9.15*9.15 - Math.pow(boxDreal-11,2))) * scale;
+  let s = "";
+  if(side==="left"){
+    s += `<rect x="${x0}" y="${midY-boxWidth/2}" width="${boxDepth}" height="${boxWidth}"/>`;
+    s += `<rect x="${x0}" y="${midY-gaWidth/2}" width="${gaDepth}" height="${gaWidth}"/>`;
+    s += `<circle cx="${x0+spotDist}" cy="${midY}" r="2.2" fill="#fff" stroke="none"/>`;
+    s += `<path d="M ${x0+boxDepth} ${midY-chordHalf} A ${arcR} ${arcR} 0 0 1 ${x0+boxDepth} ${midY+chordHalf}"/>`;
+  } else {
+    const boxX = x0+fw-boxDepth, gaX = x0+fw-gaDepth;
+    s += `<rect x="${boxX}" y="${midY-boxWidth/2}" width="${boxDepth}" height="${boxWidth}"/>`;
+    s += `<rect x="${gaX}" y="${midY-gaWidth/2}" width="${gaDepth}" height="${gaWidth}"/>`;
+    s += `<circle cx="${x0+fw-spotDist}" cy="${midY}" r="2.2" fill="#fff" stroke="none"/>`;
+    s += `<path d="M ${boxX} ${midY-chordHalf} A ${arcR} ${arcR} 0 0 0 ${boxX} ${midY+chordHalf}"/>`;
+  }
+  return s;
+}
+
+function renderPitch(largo, ancho, a, b, c, ext, com, gk, campoTpl, campoLargoVal, campoAnchoVal){
+  const svg = el("pitchSvg");
+  const VB_W = 760, VB_H = 460, PAD = 50;
+  const maxW = VB_W - PAD*2, maxH = VB_H - PAD*2 - 20;
+
+  const hasCampo = !!campoTpl && campoLargoVal>0 && campoAnchoVal>0;
+  const fieldLargo = hasCampo ? campoLargoVal : largo;
+  const fieldAncho = hasCampo ? campoAnchoVal : ancho;
+
+  const scale = Math.max(0.02, Math.min(maxW/Math.max(fieldLargo,1), maxH/Math.max(fieldAncho,1)));
+  const fieldFw = fieldLargo*scale, fieldFh = fieldAncho*scale;
+  const fieldX0 = (VB_W - fieldFw)/2, fieldY0 = PAD + 14;
+  const fieldMidX = fieldX0+fieldFw/2, fieldMidY = fieldY0+fieldFh/2;
+
+  const taskFw = largo*scale, taskFh = ancho*scale;
+  const taskX0 = fieldX0 + (fieldFw-taskFw)/2, taskY0 = fieldY0 + (fieldFh-taskFh)/2;
+  const taskMidY = taskY0+taskFh/2;
+
+  let parts = [];
+  parts.push(`<defs>
+    <clipPath id="fieldClip"><rect x="${fieldX0}" y="${fieldY0}" width="${fieldFw}" height="${fieldFh}"/></clipPath>
+    <clipPath id="taskClip"><rect x="${taskX0}" y="${taskY0}" width="${taskFw}" height="${taskFh}"/></clipPath>
+  </defs>`);
+
+  // césped (todo el campo real si hay uno seleccionado; si no, solo la zona de la tarea)
+  parts.push(`<rect x="${fieldX0}" y="${fieldY0}" width="${fieldFw}" height="${fieldFh}" fill="#0d6b4d"/>`);
+  const stripes = 10;
+  for(let i=0;i<stripes;i++){
+    if(i%2===0) parts.push(`<rect x="${fieldX0 + i*fieldFw/stripes}" y="${fieldY0}" width="${fieldFw/stripes}" height="${fieldFh}" fill="#0f7857" opacity="0.5"/>`);
+  }
+
+  if(hasCampo){
+    // marcas reglamentarias del campo real, a su propia escala (recto, sin distorsión)
+    parts.push(`<g clip-path="url(#fieldClip)" stroke="#ffffff" stroke-width="2" fill="none">`);
+    parts.push(`<line x1="${fieldMidX}" y1="${fieldY0}" x2="${fieldMidX}" y2="${fieldY0+fieldFh}"/>`);
+    const circR = 9.15*scale;
+    parts.push(`<circle cx="${fieldMidX}" cy="${fieldMidY}" r="${circR}"/>`);
+    parts.push(`<circle cx="${fieldMidX}" cy="${fieldMidY}" r="2.2" fill="#fff" stroke="none"/>`);
+    parts.push(endMarkingsReal("left", scale, fieldX0, fieldFw, fieldMidY, campoTpl.boxW||40.32, campoTpl.boxD||16.5));
+    parts.push(endMarkingsReal("right", scale, fieldX0, fieldFw, fieldMidY, campoTpl.boxW||40.32, campoTpl.boxD||16.5));
+    parts.push(`</g>`);
+    parts.push(`<rect x="${fieldX0}" y="${fieldY0}" width="${fieldFw}" height="${fieldFh}" fill="none" stroke="#ffffff" stroke-width="2" opacity="0.85"/>`);
+    parts.push(goalMouth("left", scale, fieldX0, fieldFw, fieldMidY));
+    parts.push(goalMouth("right", scale, fieldX0, fieldFw, fieldMidY));
+    parts.push(`<text x="${fieldX0+fieldFw/2}" y="${fieldY0-32}" text-anchor="middle" font-family="IBM Plex Mono" font-size="11.5" fill="#00244d" font-weight="600">${campoTpl.nombre}: ${fieldLargo} × ${fieldAncho} m</text>`);
+  }
+
+  // Cuadrícula de escala cada 5 m dentro de la zona de la tarea: siempre proporcional a los
+  // metros reales (a diferencia de marcas reglamentarias, que no encajan en formatos reducidos).
+  parts.push(`<g clip-path="url(#taskClip)">`);
+  const GRID = 5;
+  for(let gx=GRID; gx<largo; gx+=GRID){
+    const x = taskX0+gx*scale;
+    const bold = Math.abs(gx-largo/2) < 0.01;
+    parts.push(`<line x1="${x}" y1="${taskY0}" x2="${x}" y2="${taskY0+taskFh}" stroke="#ffffff" stroke-width="${bold?2:1}" opacity="${bold?0.7:0.28}"/>`);
+  }
+  for(let gy=GRID; gy<ancho; gy+=GRID){
+    const y = taskY0+gy*scale;
+    const bold = Math.abs(gy-ancho/2) < 0.01;
+    parts.push(`<line x1="${taskX0}" y1="${y}" x2="${taskX0+taskFw}" y2="${y}" stroke="#ffffff" stroke-width="${bold?2:1}" opacity="${bold?0.7:0.28}"/>`);
+  }
+  parts.push(`</g>`);
+
+  // línea blanca (gruesa) que delimita la zona de la tarea — dentro/fuera
+  parts.push(`<rect x="${taskX0}" y="${taskY0}" width="${taskFw}" height="${taskFh}" fill="${hasCampo?'none':'#0d6b4d'}" stroke="#ffffff" stroke-width="3.5"/>`);
+
+  // porterías de la tarea a escala, solo si hay portero indicado en ese extremo
+  if(gk>=1) parts.push(goalMouth("left", scale, taskX0, taskFw, taskMidY));
+  if(gk>=2) parts.push(goalMouth("right", scale, taskX0, taskFw, taskMidY));
+
+  // cotas de la tarea
+  parts.push(`<text x="${taskX0+taskFw/2}" y="${taskY0-14}" text-anchor="middle" font-family="IBM Plex Mono" font-size="12.5" fill="#00244d" font-weight="${hasCampo?700:400}" ${hasCampo?'stroke="#fff" stroke-width="3" paint-order="stroke"':''}>${largo} m</text>`);
+  parts.push(`<text x="${taskX0-16}" y="${taskY0+taskFh/2}" text-anchor="middle" font-family="IBM Plex Mono" font-size="12.5" fill="#00244d" font-weight="${hasCampo?700:400}" transform="rotate(-90 ${taskX0-16} ${taskY0+taskFh/2})" ${hasCampo?'stroke="#fff" stroke-width="3" paint-order="stroke"':''}>${ancho} m</text>`);
+
+  const rand = seededRandom(Math.round((largo*3+ancho*7+a*11+b*13+c*17+ext*19+com*23+gk*29))+1);
+
+  function placeInside(n, color, shape){
+    for(let i=0;i<n;i++){
+      const px = taskX0 + 14 + rand()*(taskFw-28);
+      const py = taskY0 + 14 + rand()*(taskFh-28);
+      parts.push(shape==="triangle" ? triangleMarker(px,py,9,color) : `<circle cx="${px}" cy="${py}" r="7.5" fill="${color}" stroke="#fff" stroke-width="1.5"/>`);
+    }
+  }
+  function placeOutside(n, color, shape){
+    for(let i=0;i<n;i++){
+      const side = i % 4;
+      let px, py;
+      if(side===0){ px = taskX0 + rand()*taskFw; py = taskY0 - 18; }
+      else if(side===1){ px = taskX0 + rand()*taskFw; py = taskY0 + taskFh + 18; }
+      else if(side===2){ px = taskX0 - 18; py = taskY0 + rand()*taskFh; }
+      else { px = taskX0 + taskFw + 18; py = taskY0 + rand()*taskFh; }
+      parts.push(shape==="triangle" ? triangleMarker(px,py,8,color) : `<circle cx="${px}" cy="${py}" r="6.5" fill="${color}" stroke="#fff" stroke-width="1.5"/>`);
+    }
+  }
+  function placeGK(n){
+    if(n>=1) parts.push(`<circle cx="${taskX0+9}" cy="${taskMidY}" r="8.5" fill="#8a8f8c" stroke="#fff" stroke-width="1.5"/>`);
+    if(n>=2) parts.push(`<circle cx="${taskX0+taskFw-9}" cy="${taskMidY}" r="8.5" fill="#8a8f8c" stroke="#fff" stroke-width="1.5"/>`);
+  }
+
+  placeInside(a, "#cf142b");
+  placeInside(b, "#1656d8");
+  placeInside(c, "#8b2fc9");
+  placeInside(com, "#f2c200", "triangle");
+  placeOutside(ext, "#b4780f");
+  placeGK(gk);
+
+  svg.innerHTML = parts.join("");
+}
+
+function renderPitchLegend(showC, hasCampo){
+  const items = [
+    {color:"#cf142b", shape:"dot", label:"Equipo A"},
+    {color:"#1656d8", shape:"dot", label:"Equipo B"},
+  ];
+  if(showC) items.push({color:"#8b2fc9", shape:"dot", label:"Equipo C"});
+  items.push({color:"#f2c200", shape:"triangle", label:"Comodín (dentro)"});
+  items.push({color:"#b4780f", shape:"dot", label:"Exterior / apoyo"});
+  items.push({color:"#8a8f8c", shape:"dot", label:"Portero"});
+  el("pitchLegend").innerHTML = items.map(it=>{
+    const swatch = it.shape==="triangle"
+      ? `<svg width="12" height="12" style="vertical-align:-2px;"><polygon points="6,1 1,11 11,11" fill="${it.color}"/></svg>`
+      : `<i class="dot" style="background:${it.color}"></i>`;
+    return `<span>${swatch}${it.label}</span>`;
+  }).join("") + (hasCampo ? `<span style="opacity:.75;">▭ línea fina = campo real · ▮ línea gruesa = zona de la tarea</span>` : "");
+}
+
+/* ============================================================
+   CALCULADORA
+   ============================================================ */
+function updateCalculator(){
+  const largo = num("largo"), ancho = num("ancho");
+  const a = Math.max(0,Math.round(num("equipoA"))), b = Math.max(0,Math.round(num("equipoB")));
+  const c = Math.max(0,Math.round(num("equipoC")));
+  const ext = Math.max(0,Math.round(num("exteriores"))), com = Math.max(0,Math.round(num("comodines")));
+  const gk = parseInt(el("porteros").value,10) || 0;
+
+  const area = largo*ancho;
+  const totalPlayers = a+b+c+ext+com+gk;
+  // El m²/jugador solo reparte el espacio entre quienes lo comparten físicamente:
+  // excluye porteros (convención Riboli 2020 / de Dios-Álvarez 2024) y jugadores
+  // exteriores/apoyo (nunca entran en el espacio de la tarea). Los comodines
+  // siempre se registran como interiores, por lo que sí suman al divisor.
+  const appPlayers = a+b+c+com;
+  const app = appPlayers>0 ? area/appPlayers : 0;
+
+  const series = Math.max(1, Math.round(num("series")||1));
+  const tSerie = num("tiempoSerie");
+  const desc = num("descansoMicro");
+  const tiempoTotal = Math.round((series*tSerie + Math.max(0,series-1)*desc)*10)/10;
+  el("tiempoTotal").value = tiempoTotal.toLocaleString("es-ES");
+
+  el("statArea").textContent = area ? area.toLocaleString("es-ES",{maximumFractionDigits:1}) : "0";
+  el("statPlayers").textContent = totalPlayers;
+  el("statApp").textContent = app ? app.toLocaleString("es-ES",{maximumFractionDigits:1}) : "0";
+  el("statTiempo").textContent = tiempoTotal ? tiempoTotal.toLocaleString("es-ES") : "0";
+
+  const box = el("classifBox");
+  const cl = classify(app);
+  box.className = "classif" + (cl ? " "+cl.cls : "");
+  el("classifTitle").textContent = cl ? cl.title : "Introduce dimensiones y jugadores";
+  el("classifText").textContent = cl ? cl.text : "";
+  el("classifEtiqueta").textContent = cl ? "Etiqueta de sesión sugerida: " + cl.etiqueta : "";
+
+  const catSel = el("filtCategoria").value;
+  const noteBox = el("catNote");
+  if(catIsPrePHV(catSel)){
+    noteBox.style.display = "block";
+    noteBox.textContent = "Categoría pre-PHV detectada (" + catSel + "): prioriza variabilidad de estímulos y desarrollo motor general antes que replicar cargas de tipo adulto. Si esta tarea supera 250 m²/jugador, revisa si tiene sentido para el objetivo del día.";
+  } else {
+    noteBox.style.display = "none";
+  }
+
+  renderPitch(largo||1, ancho||1, a, b, c, ext, com, gk, CAMPO_TEMPLATES[el("campoSelect").value] || null, num("campoLargo"), num("campoAncho"));
+  renderPitchLegend(c>0, !!CAMPO_TEMPLATES[el("campoSelect").value]);
+  return {largo,ancho,a,b,c,ext,com,gk,area,totalPlayers,app,series,tSerie,desc,tiempoTotal,
+    campo: el("campoSelect").value, campoLargo: num("campoLargo"), campoAncho: num("campoAncho")};
+}
+
+/* ============================================================
+   PRESETS
+   ============================================================ */
+function renderPresets(){
+  const row = el("presetRow");
+  row.innerHTML = "";
+  PRESETS.forEach(p=>{
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "preset-btn";
+    btn.textContent = p.label;
+    btn.addEventListener("click", ()=>{
+      el("largo").value = p.largo;
+      el("ancho").value = p.ancho;
+      el("equipoA").value = p.a;
+      el("equipoB").value = p.b;
+      el("equipoC").value = p.c || 0;
+      el("exteriores").value = p.ext;
+      el("comodines").value = p.com;
+      el("porteros").value = String(p.gk);
+      updateCalculator();
+    });
+    row.appendChild(btn);
+  });
+}
+
+/* ============================================================
+   RECOMENDACIÓN DE TAREA (categoría + MD + tipo de sesión)
+   ============================================================ */
+function categoryBand(categoria){
+  if(!categoria) return "general";
+  if(/alev/i.test(categoria)) return "alevin";
+  if(/infantil/i.test(categoria)) return "infantil";
+  if(/cadete/i.test(categoria)) return "cadete";
+  return "juvenil"; // Juvenil, Senior u otras
+}
+
+function buildGenericExample(categoria, tipo){
+  const base = TIPO_BASE[tipo];
+  if(!base) return null;
+  const f = CATEGORY_FACTOR[categoryBand(categoria)];
+  const largo = Math.max(6, Math.round(base.largo*f.dim));
+  const ancho = Math.max(6, Math.round(base.ancho*f.dim));
+  const tSerie = Math.max(0.5, Math.round(base.tSerie*f.series*2)/2);
+  const desc = Math.max(0.5, Math.round(base.desc*f.series*2)/2);
+  const area = largo*ancho;
+  const appPlayers = base.a+base.b+base.c+base.com;
+  const app = appPlayers>0 ? area/appPlayers : 0;
+  const cl = classify(app);
+  return {
+    categoriaLabel: f.label,
+    largo, ancho, area,
+    a:base.a, b:base.b, c:base.c, com:base.com, ext:base.ext, gk:base.gk,
+    totalPlayers: base.a+base.b+base.c+base.com+base.ext+base.gk,
+    app, clasificacion: cl ? cl.title : "",
+    series: base.series, tSerie, desc,
+    tiempoTotal: Math.round((base.series*tSerie + Math.max(0,base.series-1)*desc)*10)/10,
+  };
+}
+
+function applyRecommendation(ex){
+  el("largo").value = ex.largo;
+  el("ancho").value = ex.ancho;
+  el("equipoA").value = ex.a;
+  el("equipoB").value = ex.b;
+  el("equipoC").value = ex.c || 0;
+  el("comodines").value = ex.com;
+  el("exteriores").value = ex.ext;
+  el("porteros").value = String(ex.gk);
+  el("series").value = ex.series;
+  el("tiempoSerie").value = ex.tSerie;
+  el("descansoMicro").value = ex.desc;
+  updateCalculator();
+}
+
+function renderRecommendation(){
+  const box = el("taskRecommendation");
+  box.style.cssText = "";
+  const categoria = el("filtCategoria").value;
+  const md = el("filtMD").value;
+  const tipo = el("filtTipo").value;
+
+  if(!tipo){
+    box.className = "recommend-box show";
+    box.style.borderLeftColor = "var(--linea)";
+    box.style.background = "#fafafa";
+    box.style.color = "var(--gris)";
+    box.innerHTML = "Elige un <b>tipo de sesión</b> en la barra superior para ver aquí un ejemplo recomendado, según categoría y día de microciclo.";
+    return;
+  }
+
+  // ¿Hay ya una tarea guardada por el propio cuerpo técnico para esta combinación?
+  // Prioriza categoría + día + tipo; si no hay, prueba solo categoría + tipo.
+  let saved = null;
+  if(categoria && md) saved = STATE.tasks.find(t=>t.categoria===categoria && t.md===md && t.tipo===tipo);
+  if(!saved && categoria) saved = STATE.tasks.find(t=>t.categoria===categoria && t.tipo===tipo);
+
+  let html = "";
+  if(saved){
+    box.className = "recommend-box show saved";
+    html += `<span class="rec-tag">Recomendado · guardado por ti</span>`;
+    html += `<b class="rec-title">${escapeHtml(saved.nombre)}</b>`;
+    html += `Campo ${saved.largo}×${saved.ancho} m (${saved.area.toLocaleString("es-ES")} m²) · `;
+    html += `${saved.equipoA}v${saved.equipoB}${saved.equipoC?('+'+saved.equipoC+'C'):''}`;
+    html += `${saved.comodines?(' · +'+saved.comodines+' comodín(es)'):''}${saved.exteriores?(' · +'+saved.exteriores+' exterior(es)'):''}<br>`;
+    html += `<b>${saved.app} m²/jug.</b> · ${escapeHtml(saved.clasificacion)} · ${saved.series||1}× ${saved.tiempoSerie||0}' desc ${saved.descansoMicro||0}'`;
+    html += `<div><button type="button" class="rec-use-btn" id="recUseBtn">Usar esta tarea como base</button></div>`;
+    box.innerHTML = html;
+    el("recUseBtn").addEventListener("click", ()=>applyRecommendation({
+      largo:saved.largo, ancho:saved.ancho, a:saved.equipoA, b:saved.equipoB, c:saved.equipoC||0,
+      com:saved.comodines||0, ext:saved.exteriores||0, gk:saved.porteros||0,
+      series:saved.series||1, tSerie:saved.tiempoSerie||0, desc:saved.descansoMicro||0,
+    }));
+    return;
+  }
+
+  const ex = buildGenericExample(categoria, tipo);
+  if(!ex){ box.className = "recommend-box"; box.innerHTML=""; return; }
+
+  box.className = "recommend-box show";
+  html += `<span class="rec-tag">Ejemplo orientativo</span>`;
+  html += `<b class="rec-title">${escapeHtml(tipo)} — ${escapeHtml(ex.categoriaLabel)}</b>`;
+  html += `Campo ${ex.largo}×${ex.ancho} m (${ex.area.toLocaleString("es-ES")} m²) · `;
+  html += `${ex.a}v${ex.b}${ex.com?(' · +'+ex.com+' comodín(es)'):''}<br>`;
+  html += `<b>${Math.round(ex.app*10)/10} m²/jug.</b> · ${escapeHtml(ex.clasificacion)} · ${ex.series}× ${ex.tSerie}' desc ${ex.desc}' (~${ex.tiempoTotal} min)`;
+  const mdTypical = MD_TYPICAL_TIPO[md];
+  if(md && mdTypical && mdTypical!==tipo){
+    html += `<div style="margin-top:6px; font-size:11px; opacity:.8;">En el modelo semanal, ${md} suele trabajar "${mdTypical}"; comprueba si esta combinación es intencionada.</div>`;
+  }
+  html += `<div><button type="button" class="rec-use-btn" id="recUseBtn">Usar este ejemplo</button></div>`;
+  box.innerHTML = html;
+  el("recUseBtn").addEventListener("click", ()=>applyRecommendation(ex));
+}
+
+/* ============================================================
+   FILTROS (categoría / MD / tipo) — controlan calc + biblioteca
+   ============================================================ */
+function renderCategorySelect(){
+  const sel = el("filtCategoria");
+  sel.innerHTML = "";
+  CATEGORIES.forEach(c=>{
+    const o = document.createElement("option");
+    o.value = c; o.textContent = c;
+    sel.appendChild(o);
+  });
+}
+
+function renderMDSelect(){
+  const filtSel = el("filtMD");
+  filtSel.innerHTML = '<option value="">Todos</option>';
+  MD_DAYS.forEach(d=>{
+    const o = document.createElement("option");
+    o.value = d; o.textContent = d;
+    filtSel.appendChild(o);
+  });
+}
+
+function renderTipoSelect(){
+  const filtSel = el("filtTipo");
+  filtSel.innerHTML = '<option value="">Todos</option>';
+  TASK_TYPES.forEach(t=>{
+    const o = document.createElement("option");
+    o.value = t; o.textContent = t;
+    filtSel.appendChild(o);
+  });
+}
+
+/* ============================================================
+   GUARDAR TAREA
+   ============================================================ */
+async function saveCurrentTask(){
+  const calc = updateCalculator();
+  if(calc.totalPlayers === 0 || !calc.largo || !calc.ancho){
+    el("saveMsg").textContent = "Introduce al menos dimensiones y jugadores antes de guardar.";
+    return;
+  }
+  const cl = classify(calc.app);
+  const campoTpl = CAMPO_TEMPLATES[calc.campo];
+  const task = {
+    id: "t" + Date.now() + Math.round(Math.random()*999),
+    nombre: el("taskName").value.trim() || "Tarea sin nombre",
+    categoria: el("filtCategoria").value,
+    md: el("filtMD").value,
+    tipo: el("filtTipo").value,
+    periodo: el("filtPeriodo").value.trim(),
+    notas: el("taskNotes").value.trim(),
+    largo: calc.largo, ancho: calc.ancho, area: calc.area,
+    equipoA: calc.a, equipoB: calc.b, equipoC: calc.c, exteriores: calc.ext, comodines: calc.com, porteros: calc.gk,
+    totalPlayers: calc.totalPlayers, app: Math.round(calc.app*10)/10,
+    series: calc.series, tiempoSerie: calc.tSerie, descansoMicro: calc.desc, tiempoTotal: calc.tiempoTotal,
+    indice: parseFloat(el("indiceIntensidad").value),
+    clasificacion: cl ? cl.title : "",
+    campo: calc.campo || "", campoNombre: campoTpl ? campoTpl.nombre : "",
+    fecha: new Date().toISOString(),
+  };
+  STATE.tasks.unshift(task);
+  await saveState();
+  el("saveMsg").textContent = "Tarea guardada en la biblioteca (" + task.nombre + ").";
+  el("taskCountBadge").textContent = STATE.tasks.length + " tarea" + (STATE.tasks.length===1?"":"s") + " guardada" + (STATE.tasks.length===1?"":"s");
+  renderLibrary();
+  renderRecommendation();
+  setTimeout(()=>{ el("saveMsg").textContent=""; }, 4000);
+}
+
+async function deleteTask(id){
+  STATE.tasks = STATE.tasks.filter(t=>t.id!==id);
+  await saveState();
+  el("taskCountBadge").textContent = STATE.tasks.length + " tarea" + (STATE.tasks.length===1?"":"s") + " guardada" + (STATE.tasks.length===1?"":"s");
+  renderLibrary();
+}
+
+/* ============================================================
+   BIBLIOTECA
+   ============================================================ */
+function renderLibrary(){
+  const grid = el("taskGrid");
+  const catF = el("filtCategoria").value;
+  const mdF = el("filtMD").value;
+  const tipoF = el("filtTipo").value;
+  const periodoF = el("filtPeriodo").value.trim().toLowerCase();
+
+  let list = STATE.tasks.filter(t=>{
+    if(mdF && t.md !== mdF) return false;
+    if(tipoF && t.tipo !== tipoF) return false;
+    if(periodoF && !(t.periodo||"").toLowerCase().includes(periodoF)) return false;
+    if(libFilterText && !t.nombre.toLowerCase().includes(libFilterText.toLowerCase())) return false;
+    return true;
+  });
+  // categoría solo filtra si la tarea coincide exactamente con la categoría seleccionada en la barra
+  if(catF) list = list.filter(t=> t.categoria === catF);
+
+  el("libCount").textContent = list.length + " de " + STATE.tasks.length + " tareas";
+
+  if(list.length===0){
+    grid.innerHTML = "";
+    const empty = document.createElement("div");
+    empty.className = "empty-state";
+    empty.style.gridColumn = "1/-1";
+    empty.innerHTML = "<b>Sin tareas con estos filtros</b>Guarda una tarea desde la pestaña Calculadora, o ajusta la categoría / día / tipo de la barra superior.";
+    grid.appendChild(empty);
+    return;
+  }
+
+  grid.innerHTML = "";
+  list.forEach(t=>{
+    const card = document.createElement("div");
+    card.className = "task-card";
+    card.innerHTML = `
+      <button class="del-btn" title="Eliminar tarea" data-id="${t.id}">✕</button>
+      <h3>${escapeHtml(t.nombre)}</h3>
+      <div class="tag-row">
+        ${t.categoria ? `<span class="tag">${escapeHtml(t.categoria)}</span>` : ""}
+        ${t.md ? `<span class="tag md">${escapeHtml(t.md)}</span>` : ""}
+        ${t.tipo ? `<span class="tag tipo">${escapeHtml(t.tipo)}</span>` : ""}
+        ${t.periodo ? `<span class="tag">${escapeHtml(t.periodo)}</span>` : ""}
+        ${t.campoNombre ? `<span class="tag tipo">${escapeHtml(t.campoNombre)}</span>` : ""}
+      </div>
+      <div class="task-mini-stats">
+        <div><b>${t.area.toLocaleString("es-ES")}</b> m²</div>
+        <div><b>${t.totalPlayers}</b> jug.</div>
+        <div><b>${t.app}</b> m²/jug.</div>
+      </div>
+      <div style="font-size:12.5px; color:var(--gris); margin-bottom:8px;">${escapeHtml(t.clasificacion)}</div>
+      <div style="font-size:11.5px; font-family:var(--mono); color:var(--gris); border-top:1px dashed var(--linea); padding-top:8px;">
+        ${t.series||1}× ${t.tiempoSerie||0}' (desc. ${t.descansoMicro||0}') · ${t.tiempoTotal||0} min total · índice x${t.indice||1}
+      </div>
+      ${t.notas ? `<div style="font-size:12px; color:var(--gris); margin-top:8px;">${escapeHtml(t.notas)}</div>` : ""}
+    `;
+    grid.appendChild(card);
+  });
+
+  grid.querySelectorAll(".del-btn").forEach(btn=>{
+    btn.addEventListener("click", (e)=>{
+      deleteTask(e.currentTarget.getAttribute("data-id"));
+    });
+  });
+}
+
+function escapeHtml(str){
+  const d = document.createElement("div");
+  d.textContent = str || "";
+  return d.innerHTML;
+}
+
+/* ============================================================
+   REFERENCIA: tablas estáticas
+   ============================================================ */
+function renderReference(){
+  el("fieldFormatsTable").innerHTML = FIELD_FORMATS.map(r=>
+    `<tr>${r.map(c=>`<td>${c}</td>`).join("")}</tr>`
+  ).join("");
+
+  el("camposClubTable").innerHTML = Object.keys(CAMPO_TEMPLATES).map(k=>{
+    const t = CAMPO_TEMPLATES[k];
+    return `<tr><td style="font-weight:600; color:var(--marino);">${escapeHtml(t.nombre)}</td><td style="white-space:nowrap; font-family:var(--mono);">${t.largo} m</td><td style="white-space:nowrap; font-family:var(--mono);">${t.ancho} m</td><td style="white-space:nowrap; font-family:var(--mono);">${t.boxW}×${t.boxD} m</td><td style="font-size:12px;">${escapeHtml(t.nota)}</td></tr>`;
+  }).join("");
+
+  el("densityTable").innerHTML = DENSITY_STUDIES.map(r=>
+    `<tr><td>${r[0]}</td><td style="white-space:nowrap; font-family:var(--mono);">${r[1]}</td><td>${r[2]}</td></tr>`
+  ).join("");
+
+  el("sessionGuideTable").innerHTML = SESSION_TYPE_GUIDE.map(r=>
+    `<tr><td style="white-space:nowrap; font-weight:600; color:var(--marino);">${r[0]}</td><td style="white-space:nowrap; font-family:var(--mono);">${r[1]}</td><td>${r[2]}</td><td style="white-space:nowrap;">${r[3]}</td><td>${r[4]}</td></tr>`
+  ).join("");
+
+  el("ssgFormatTable").innerHTML = SSG_FORMAT_GUIDE.map(r=>
+    `<tr><td style="white-space:nowrap; font-weight:600; color:var(--marino);">${r[0]}</td><td style="white-space:nowrap; font-family:var(--mono); font-weight:600;">${r[1]}</td><td>${r[2]}</td><td style="white-space:nowrap; font-family:var(--mono);">${r[3]}</td><td style="white-space:nowrap;">${r[4]}</td><td style="white-space:nowrap;">${r[5]}</td></tr>`
+  ).join("");
+
+  el("spatialRulesTable").innerHTML = SPATIAL_RULES.map(r=>
+    `<tr><td style="white-space:nowrap; font-weight:600; color:var(--marino);">${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`
+  ).join("");
+
+  el("seriesStructureTable").innerHTML = SERIES_STRUCTURE.map(r=>
+    `<tr><td style="white-space:nowrap; font-weight:600;">${r[0]}</td><td>${r[1]}</td><td style="white-space:nowrap;">${r[2]}</td><td style="white-space:nowrap;">${r[3]}</td><td style="white-space:nowrap;">${r[4]}</td><td style="white-space:nowrap;">${r[5]}</td></tr>`
+  ).join("");
+
+  const chart = el("microChart");
+  chart.innerHTML = MICRO_MODEL.map(d=>`
+    <div class="micro-col ${d.peak?'peak':''}">
+      <div class="micro-bar" style="height:${d.pct}%;"></div>
+      <div class="day-lbl">${d.day}</div>
+      <div class="day-type">${d.tipo}</div>
+    </div>
+  `).join("");
+
+  el("microTable").innerHTML = MICRO_TABLE.map(r=>
+    `<tr><td style="white-space:nowrap; font-family:var(--mono); font-weight:600;">${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`
+  ).join("");
+
+  el("categoryTable").innerHTML = CATEGORY_TABLE.map(r=>
+    `<tr><td style="white-space:nowrap; font-weight:600;">${r[0]}</td><td>${r[1]}</td><td style="white-space:nowrap;">${r[2]}</td><td>${r[3]}</td><td>${r[4]}</td></tr>`
+  ).join("");
+
+  el("roadmapTable").innerHTML = ROADMAP_TABLE.map(r=>
+    `<tr><td style="white-space:nowrap; font-weight:600; vertical-align:top;">${r[0]}</td><td>${r[1]}</td></tr>`
+  ).join("");
+
+  el("sourcesList").innerHTML = SOURCES.map(s=>
+    `<li><a href="${s[2]}" target="_blank" rel="noopener">${escapeHtml(s[0])}</a><br><em>${escapeHtml(s[1])}</em></li>`
+  ).join("");
+}
+
+/* ============================================================
+   TABS
+   ============================================================ */
+function switchTab(tab){
+  activeTab = tab;
+  document.querySelectorAll(".tab-btn").forEach(b=>b.classList.toggle("active", b.dataset.tab===tab));
+  document.querySelectorAll(".tab-panel").forEach(p=>p.classList.remove("active"));
+  el("tab-"+tab).classList.add("active");
+  if(tab==="lib") renderLibrary();
+}
+
+/* ============================================================
+   INIT
+   ============================================================ */
+async function init(){
+  await loadState();
+  renderCategorySelect();
+  renderMDSelect();
+  renderTipoSelect();
+  renderPresets();
+  renderReference();
+  updateCalculator();
+  renderLibrary();
+  renderRecommendation();
+
+  el("taskCountBadge").textContent = STATE.tasks.length + " tarea" + (STATE.tasks.length===1?"":"s") + " guardada" + (STATE.tasks.length===1?"":"s");
+
+  ["largo","ancho","equipoA","equipoB","equipoC","exteriores","comodines","series","tiempoSerie","descansoMicro"].forEach(id=>{
+    el(id).addEventListener("input", updateCalculator);
+  });
+  el("porteros").addEventListener("change", updateCalculator);
+  el("campoSelect").addEventListener("change", ()=>{
+    const tpl = CAMPO_TEMPLATES[el("campoSelect").value];
+    const dimsRow = el("campoDimsRow"), nota = el("campoNota");
+    if(tpl){
+      el("campoLargo").value = tpl.largo;
+      el("campoAncho").value = tpl.ancho;
+      dimsRow.style.display = "flex";
+      nota.style.display = "block";
+      nota.textContent = tpl.nota;
+    } else {
+      dimsRow.style.display = "none";
+      nota.style.display = "none";
+      nota.textContent = "";
+    }
+    updateCalculator();
+  });
+  el("campoLargo").addEventListener("input", updateCalculator);
+  el("campoAncho").addEventListener("input", updateCalculator);
+  el("filtCategoria").addEventListener("change", ()=>{ updateCalculator(); renderRecommendation(); if(activeTab==="lib") renderLibrary(); });
+  el("filtMD").addEventListener("change", ()=>{ renderRecommendation(); if(activeTab==="lib") renderLibrary(); });
+  el("filtTipo").addEventListener("change", ()=>{ renderRecommendation(); if(activeTab==="lib") renderLibrary(); });
+  el("filtPeriodo").addEventListener("input", ()=>{ if(activeTab==="lib") renderLibrary(); });
+
+  el("saveTaskBtn").addEventListener("click", saveCurrentTask);
+
+  document.querySelectorAll(".tab-btn").forEach(b=>{
+    b.addEventListener("click", ()=>switchTab(b.dataset.tab));
+  });
+
+  el("librarySearch").addEventListener("input", (e)=>{
+    libFilterText = e.target.value;
+    renderLibrary();
+  });
+}
+
+init();
+})();
+</script>
+</body>
+</html>
